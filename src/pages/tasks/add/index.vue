@@ -1,0 +1,14 @@
+<template>
+  <Tasks :formType="'add'" :formID="''" />
+</template>
+
+<script>
+import Tasks from "@/components/Forms/Tasks/index.vue";
+export default {
+  components: {
+    Tasks,
+  },
+};
+</script>
+
+<style lang="scss" scoped></style>

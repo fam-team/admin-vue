@@ -40,7 +40,7 @@
             </v-field>
           </IftaLabel>
 
-          <FloatLabel class="w-full md:w-80" variant="in">
+          <FloatLabel class="w-full" variant="in">
             <MultiSelect
               id="in_label"
               v-model="technology.resources"
@@ -52,13 +52,8 @@
               class="w-full"
               variant="filled"
             />
-            <label for="in_label">In Label</label>
+            <label for="in_label">Skills</label>
           </FloatLabel>
-
-          <!-- <IftaLabel>
-                        <Textarea id="description" v-model="team.description" rows="5" :class="'w-full'" style="resize: vertical" />
-                        <label for="description">Description</label>
-                    </IftaLabel> -->
         </div>
 
         <div class="flex justify-end">
@@ -76,8 +71,6 @@
 </template>
 
 <script>
-// import _ from "lodash";
-// const _ = require("lodash");
 export default {
   props: {
     formType: {

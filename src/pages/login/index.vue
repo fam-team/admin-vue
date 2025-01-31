@@ -1,41 +1,76 @@
 <template>
-    <div class="min:h-screen max:w-screen flex">
-        <div class="w-1/2 h-screen bg-no-repeat bg-cover bg-center bg-fixed" :style="{ backgroundImage: `url(${image_url})` }"></div>
-        <div class="w-1/2 h-screen flex justify-center items-center">
-            <div class="w-3/5 shadow-xl rounded-3xl px-6 py-10">
-                <div class="flex justify-center">
-                    <Image src="/favicon.jpeg" width="80" :imageClass="''" />
-                </div>
-                <div class="text-lg font-bold w-full text-center pt-4 pb-6">Login to your account</div>
-
-                <v-form :validation-schema="schema.login" @submit="onLogin">
-                    <div class="flex flex-col gap-8">
-                        <IftaLabel>
-                            <v-field name="username" v-slot="{ value, handleChange, errors }">
-                                <InputText id="username" name="username" v-model="login.username" :modelValue="value" @update:modelValue="handleChange" :class="'w-full'" />
-                                <label for="username">User Name</label>
-
-                                <v-message name="username" as="span" class="text-sm text-red-600">{{ errors[0] }}</v-message>
-                            </v-field>
-                        </IftaLabel>
-
-                        <IftaLabel>
-                            <v-field name="password" v-slot="{ value, handleChange, errors }">
-                                <Password id="password" name="password" v-model="login.password" :modelValue="value" @update:modelValue="handleChange" :class="'w-full'" :inputClass="'w-full'" />
-                                <label for="password">Password</label>
-
-                                <v-message name="password" as="span" class="text-sm text-red-600">{{ errors[0] }}</v-message>
-                            </v-field>
-                        </IftaLabel>
-                    </div>
-
-                    <Button label="Login" :class="'!mt-8 w-full'" type="submit" rounded />
-                </v-form>
-
-                <div class="text-sm text-center py-6">Don't have an account? <router-link :to="'/auth/login'" :class="'font-bold'">signup</router-link></div>
-            </div>
+  <div class="min:h-screen max:w-screen flex">
+    <div
+      class="w-1/2 h-screen bg-no-repeat bg-cover bg-center bg-fixed"
+      :style="{ backgroundImage: `url(${image_url})` }"
+    ></div>
+    <div class="w-1/2 h-screen flex justify-center items-center">
+      <div class="w-3/5 shadow-xl rounded-3xl px-6 py-10">
+        <div class="flex justify-center">
+          <Image src="/favicon.jpeg" width="80" :imageClass="''" />
         </div>
+        <div class="text-lg font-bold w-full text-center pt-4 pb-6">
+          Login to your account
+        </div>
+
+        <v-form :validation-schema="schema.login" @submit="onLogin">
+          <div class="flex flex-col gap-8">
+            <IftaLabel>
+              <v-field name="username" v-slot="{ value, handleChange, errors }">
+                <InputText
+                  id="username"
+                  name="username"
+                  v-model="login.username"
+                  :modelValue="value"
+                  @update:modelValue="handleChange"
+                  :class="'w-full'"
+                />
+                <label for="username">User Name</label>
+
+                <v-message
+                  name="username"
+                  as="span"
+                  class="text-sm text-red-600"
+                  >{{ errors[0] }}</v-message
+                >
+              </v-field>
+            </IftaLabel>
+
+            <IftaLabel>
+              <v-field name="password" v-slot="{ value, handleChange, errors }">
+                <Password
+                  id="password"
+                  name="password"
+                  v-model="login.password"
+                  :modelValue="value"
+                  @update:modelValue="handleChange"
+                  :class="'w-full'"
+                  :inputClass="'w-full'"
+                />
+                <label for="password">Password</label>
+
+                <v-message
+                  name="password"
+                  as="span"
+                  class="text-sm text-red-600"
+                  >{{ errors[0] }}</v-message
+                >
+              </v-field>
+            </IftaLabel>
+          </div>
+
+          <Button label="Login" :class="'!mt-8 w-full'" type="submit" rounded />
+        </v-form>
+
+        <div class="text-sm text-center py-6">
+          Don't have an account?
+          <router-link :to="'/auth/login'" :class="'font-bold'"
+            >signup</router-link
+          >
+        </div>
+      </div>
     </div>
+  </div>
 </template>
 
 <script>
@@ -56,43 +91,49 @@
 //     console.log(globalProperty);
 //     authStore.onInit({ router });
 // });
-import { ref } from 'vue';
+// TODO import "vidstack/bundle";
+import { ref } from "vue";
 export default {
-    setup() {
-        const image_url = ref('/images/login-hero.png');
-        return { image_url };
+  setup() {
+    const image_url = ref("/images/login-hero.png");
+    return { image_url };
+  },
+  data() {
+    return {
+      schema: {
+        login: {
+          username: "required",
+          password: "required",
+        },
+      },
+      login: {
+        username: null,
+        password: null,
+      },
+    };
+  },
+  methods: {
+    async onLogin(payload) {
+      try {
+        let { data } = await this.$axios({
+          url: `/login`,
+          method: "POST",
+          data: payload,
+        });
+        window.localStorage.setItem("token", data?.data?.token || null);
+        window.localStorage.setItem(
+          "expiration",
+          Math.floor(new Date().getTime() + 120 * 60000)
+        );
+        return this.$router.push({ path: `/` });
+      } catch (error) {
+        console.error("Error : ", error);
+      }
     },
-    data() {
-        return {
-            schema: {
-                login: {
-                    username: 'required',
-                    password: 'required'
-                }
-            },
-            login: {
-                username: null,
-                password: null
-            }
-        };
-    },
-    methods: {
-        async onLogin(payload) {
-            try {
-                let { data } = await this.$axios({
-                    url: `/login`,
-                    method: 'POST',
-                    data: payload
-                });
-                window.localStorage.setItem('token', data?.data?.token || null);
-                window.localStorage.setItem('expiration', Math.floor(new Date().getTime() + 120 * 60000));
-                return this.$router.push({ path: `/` });
-            } catch (error) {
-                console.error('Error : ', error);
-            }
-        }
-    },
-    created() {}
+  },
+  mounted() {
+    console.log(this.$socket);
+  },
 };
 </script>
 

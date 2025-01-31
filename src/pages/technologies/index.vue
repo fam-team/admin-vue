@@ -1,6 +1,6 @@
 <template>
-  <div class="grid gap-6">
-    <div class="col-12 w-full flex justify-between items-center">
+  <div class="grid grid-cols-1 gap-6">
+    <div class="w-full flex justify-between items-center">
       <div class="font-bold text-primary text-2xl">Technologies</div>
       <Button
         label="Add new technology"
@@ -9,12 +9,18 @@
       />
     </div>
 
-    <div class="col-12">
+    <div class="card p-6 rounded-xl shadow-md">
       <DataTable
         :value="allTechnologies?.docs && [...allTechnologies.docs]"
         tableStyle="min-width: 50rem"
         :rowHover="true"
       >
+        <template #empty>
+          <div class="h-[4rem] flex justify-center items-center">
+            No technologies found.
+          </div>
+        </template>
+
         <Column field="name" header="Name" class="w-300"></Column>
 
         <Column header="Total No of Resources">
@@ -50,6 +56,12 @@
           </template>
         </Column>
       </DataTable>
+      <Paginator
+        :rows="allTechnologies.limit"
+        :totalRecords="allTechnologies.totalDocs"
+        :totalPages="allTechnologies.totalPages"
+        @page="getPage($event)"
+      ></Paginator>
     </div>
   </div>
 </template>
