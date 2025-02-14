@@ -171,9 +171,7 @@ export default {
         let onlineUsers = [];
 
         this.$socket.on("onlineUsers", function (res) {
-          console.log("id:", res);
-          // thiz.teamMembers[0].user.isOnline = true;
-          // console.log("team : ", thiz.teamMembers);
+          // console.log("id:", res);
 
           for (let [index, member] of thiz.teamMembers.entries()) {
             console.log(index);
@@ -184,16 +182,7 @@ export default {
           return (onlineUsers = [...res]);
         });
 
-        console.log(onlineUsers);
-
-        // this.teamMembers.forEach((item, index) => {
-        //   if (item?.user?._id == onlineUsers[index]._id) {
-        //     return {
-        //       ...item,
-        //       user: { ...item.user, isOnline: onlineUsers[index].isOnline },
-        //     };
-        //   }
-        // });
+        // console.log(onlineUsers);
       } catch (error) {
         console.error("Error : ", error);
       }
@@ -211,7 +200,7 @@ export default {
     <div class="font-bold text-2xl mb-6">Welcome {{ user.fullname }}</div>
 
     <div class="grid grid-cols-3 gap-4 w-full mb-8">
-      <div class="card !mb-0 shadow-md flex rounded-xl">
+      <div class="card !mb-0 shadow-md flex rounded-xl gap-4">
         <div class="w-1/3 flex justify-center">
           <div
             class="bg-blue-200 p-4 w-[6rem] h-[6rem] flex justify-center items-center rounded-3xl border shadow-xl"
@@ -224,7 +213,7 @@ export default {
           <div class="text-5xl font-bold" id="totalTasks"></div>
         </div>
       </div>
-      <div class="card !mb-0 shadow-md flex rounded-xl">
+      <div class="card !mb-0 shadow-md flex rounded-xl gap-4">
         <div class="w-1/3 flex justify-center">
           <div
             class="bg-green-200 p-4 w-[6rem] h-[6rem] flex justify-center items-center rounded-3xl border shadow-xl"
@@ -237,7 +226,7 @@ export default {
           <div class="text-5xl font-bold" id="completedTasks"></div>
         </div>
       </div>
-      <div class="card !mb-0 shadow-md flex rounded-xl">
+      <div class="card !mb-0 shadow-md flex rounded-xl gap-4">
         <div class="w-1/3 flex justify-center">
           <div
             class="bg-red-200 p-4 w-[6rem] h-[6rem] flex justify-center items-center rounded-3xl border shadow-xl"
