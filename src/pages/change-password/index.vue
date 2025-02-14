@@ -78,16 +78,7 @@
             rounded
           />
         </v-form>
-        <!-- 
-        <div class="text-sm text-center py-6">
-          Don't have an account?
-          <router-link :to="'/auth/login'" :class="'font-bold'"
-            >signup</router-link
-          >
-        </div> -->
       </div>
-      <!-- <div class="w-1/2 h-screen flex justify-center items-center">
-      </div> -->
     </div>
   </div>
 </template>
