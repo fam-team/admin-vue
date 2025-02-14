@@ -29,8 +29,6 @@
             id="profile"
             @change="onUploadProfilePic($event)"
           />
-          <!-- <div class="relative">
-          </div> -->
 
           <div class="flex flex-col justify-between gap-2">
             <div class="flex flex-col gap-2">
@@ -106,7 +104,6 @@
       :closable="false"
     >
       <div class="flex flex-col gap-4">
-        <!-- <div class="text-sm">Select one or more leads to this team</div> -->
         <v-form ref="usersForm" :autoComplete="'off'" @submit="onHandleSubmit">
           <div class="flex flex-col gap-4">
             <IftaLabel>
@@ -362,7 +359,6 @@ export default {
     },
   },
   async mounted() {
-    // console.table(this.myTeams);
     await this.getMyProfile();
   },
 };

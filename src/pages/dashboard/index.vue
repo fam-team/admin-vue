@@ -109,7 +109,6 @@ export default {
           },
         });
         this.tasksCount = data?.data && { ...data.data };
-        // console.log("Data : ", data);
       } catch (error) {
         console.error("Error : ", error);
       }
@@ -123,7 +122,6 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-        // console.log("recent tasks : ", data);
         this.recentTasks = data?.data && [...data.data];
       } catch (error) {
         console.error("Error : ", error);

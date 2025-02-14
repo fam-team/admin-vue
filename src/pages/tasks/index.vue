@@ -286,31 +286,6 @@
                   >
                 </v-field>
               </IftaLabel>
-
-              <!-- <IftaLabel>
-                <v-field
-                  name="Value"
-                  v-slot="{ value, handleChange, errors }"
-                  :rules="{ required: true }"
-                >
-                  <InputText
-                    id="Value"
-                    name="Value"
-                    v-model="status.value"
-                    :modelValue="value"
-                    @update:modelValue="handleChange"
-                    :class="'w-full'"
-                  />
-                  <label for="Value">Value</label>
-
-                  <v-message
-                    name="Value"
-                    as="span"
-                    class="text-sm text-red-600"
-                    >{{ errors[0] }}</v-message
-                  >
-                </v-field>
-              </IftaLabel> -->
             </div>
           </v-form>
 
@@ -430,14 +405,8 @@ export default {
     "task.user": {
       async handler(newValue, oldValue) {
         if (newValue) {
-          console.log(newValue);
-          // let teamId = this.myTeams.find((item) => item.team._id == newValue);
-          // this.task.user = newValue;
           this.allTasks = {};
           await this.onGetTasks();
-          // if (teamId?.team?._id) {
-          // }
-          // await this.onGetTeamMembers({ id: newValue });
         }
       },
       deep: true,
@@ -445,13 +414,7 @@ export default {
     "task.status": {
       async handler(newValue, oldValue) {
         if (newValue) {
-          console.log(newValue);
-          // let teamId = this.myTeams.find((item) => item.team._id == newValue);
-          // this.task.user = newValue;
           await this.onGetTasks();
-          // if (teamId?.team?._id) {
-          // }
-          // await this.onGetTeamMembers({ id: newValue });
         }
       },
       deep: true,
@@ -529,8 +492,6 @@ export default {
       } catch (error) {
         console.error("Error : ", error);
       } finally {
-        // TODO
-        // await this.onGetTasks();
       }
     },
     async onGetTeamMembers({ id }) {
@@ -547,7 +508,6 @@ export default {
         });
         this.task.teamMembers = data?.data && [...data.data];
         await this.onGetTasks();
-        console.log("Data : ", data);
       } catch (error) {
         console.error("Error : ", error);
       }
@@ -555,10 +515,6 @@ export default {
   },
   async created() {
     await this.onGetAllStatus();
-    // await this.onGetTasks();
-  },
-  mounted() {
-    this.$socket.emit("user", { me: this.userStore.me });
   },
 };
 </script>

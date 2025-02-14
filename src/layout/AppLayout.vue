@@ -49,8 +49,6 @@ watch(
       }
     } else {
       modals.team = true;
-
-      // console.log("isPrimaryTeamRequired : ", newValue);
     }
   },
   { immediate: true }

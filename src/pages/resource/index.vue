@@ -40,7 +40,6 @@
         <Column header="Type">
           <template #body="slotProps">
             <div v-if="slotProps?.data?.type">
-              <!-- {{ slotProps.data.type }} -->
               <div v-if="slotProps.data.type == 'Online'" class="flex gap-2">
                 <Image src="/icons/google_icon.svg" width="20" />
                 <div class="">{{ slotProps.data.type }}</div>
@@ -53,14 +52,9 @@
                 <Image src="/icons/custom_icon.svg" width="20" />
                 <div class="">{{ slotProps.data.type }}</div>
               </div>
-              <!-- <a :href="slotProps.data.link" class="cursor-pointer" target="_blank">{{ slotProps.data.link }}</a> -->
             </div>
           </template>
         </Column>
-
-        <!-- <Column field="title" header="Title"></Column> -->
-
-        <!-- <Column field="description" header="Description"></Column> -->
 
         <Column header="Actions" class="w-1" v-if="myRole != 'Member'">
           <template #body="slotProps">

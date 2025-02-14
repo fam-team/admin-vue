@@ -109,7 +109,6 @@ export default {
           },
           data: { password: this.changePassword.confirmPassword },
         });
-        console.log(data);
         window.localStorage.clear();
         this.$router.push({ path: `/login` });
       } catch (error) {

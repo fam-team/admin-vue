@@ -134,7 +134,6 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-        // console.log(data);
         this.allTeams = data?.data && { ...data.data };
       } catch (error) {
         console.error("Error : ", error);
@@ -148,8 +147,8 @@ export default {
       }, 3000);
     },
   },
-  created() {
-    this.onGetTeams();
+  async created() {
+    await this.onGetTeams();
   },
 };
 </script>

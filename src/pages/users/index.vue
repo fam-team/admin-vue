@@ -70,35 +70,6 @@
   </div>
 </template>
 
-<!-- <script setup>
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue';
-const { proxy } = getCurrentInstance();
-
-const { $axios } = proxy;
-
-const allUsers = reactive({});
-
-const onGetAllUsers = async () => {
-    try {
-        let { data } = await $axios({
-            url: `/users`,
-            method: 'GET',
-            headers: {
-                Authorization: 'Bearer ' + window.localStorage.getItem('token')
-            }
-        });
-        console.log('Users : ', data);
-        allUsers = data?.data && { ...data.data };
-    } catch (error) {
-        console.error('Error : ', error);
-    }
-};
-
-onMounted(() => {
-    onGetAllUsers();
-});
-</script> -->
-
 <script>
 import { storeToRefs } from "pinia";
 import { useUser } from "@/stores/user";
@@ -177,7 +148,6 @@ export default {
       }
     },
     toggleActions(event, id) {
-      // this.$refs.menu.toggle(event);
       this.$refs.actionMenu.toggle(event);
       this.selectedRowId = id;
       setTimeout(() => {
