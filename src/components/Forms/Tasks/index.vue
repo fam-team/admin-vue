@@ -41,6 +41,7 @@
                 </v-field>
               </IftaLabel>
             </div>
+
             <div class="">
               <IftaLabel>
                 <InputText
@@ -61,18 +62,17 @@
               >
                 <FloatLabel class="w-full" variant="in">
                   <Select
-                    id="in_label"
+                    id="status"
                     v-model="task.status"
                     :options="options.status"
                     :optionLabel="'label'"
                     :optionValue="'_id'"
                     filter
-                    :maxSelectedLabels="3"
                     :modelValue="value"
                     @update:modelValue="handleChange"
                     class="w-full"
                   />
-                  <label for="in_label">Status</label>
+                  <label for="status">Status</label>
                 </FloatLabel>
                 <v-message
                   name="Status"
@@ -177,7 +177,7 @@
             <div class="">
               <FloatLabel class="w-full" variant="in">
                 <Select
-                  id="in_label"
+                  id="onlineStatus"
                   v-model="task.onlineTestStatus"
                   :options="options.status"
                   :optionLabel="'label'"
@@ -186,7 +186,7 @@
                   :maxSelectedLabels="3"
                   class="w-full"
                 />
-                <label for="in_label">Status</label>
+                <label for="onlineStatus">Status</label>
               </FloatLabel>
             </div>
 
@@ -211,7 +211,7 @@
               <div class="">
                 <FloatLabel class="w-full" variant="in">
                   <Select
-                    id="in_label"
+                    id="evaluated"
                     v-model="task.evaluated"
                     :options="options.evaluatededs"
                     :optionLabel="'type'"
@@ -220,7 +220,7 @@
                     :maxSelectedLabels="3"
                     class="w-full"
                   />
-                  <label for="in_label">Evaluation Type</label>
+                  <label for="evaluated">Evaluation Type</label>
                 </FloatLabel>
               </div>
 
@@ -322,12 +322,13 @@ export default {
   },
   computed: {},
   async created() {
-    if (this.formType == "edit") {
-      await this.onGetTask();
-    }
     await this.onGetAllUsers();
     await this.onGetAllStatus();
     await this.onGetAllEvaluateds();
+
+    if (this.formType == "edit") {
+      await this.onGetTask();
+    }
   },
   methods: {
     async onGetAllUsers() {
@@ -454,16 +455,40 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-        this.task = data?.data && { ...data.data };
+
+        if (data?.data) {
+          let tasks = this.onSetTaskData({ task: { ...data.data } });
+          this.task = tasks;
+          console.log(tasks);
+        }
+
+        // this.task = data?.data && { ...data.data };
+        // this.task["evaluated"] = this.task.evaluated._id;
+
         this.onSetTask();
       } catch (error) {
         console.error("Error : ", error);
       }
     },
+    onSetTaskData({ task }) {
+      let data = Object.create({});
+      data["name"] = task.name || null;
+      data["description"] = task.description || null;
+      data["status"] = task?.status?._id || null;
+      data["completedDate"] = task?.completedDate || null;
+      data["onlineTestStatus"] = task?.onlineTestStatus?._id || null;
+      data["onlineCompletedDate"] = task?.onlineCompletedDate || null;
+      data["onlineTestResult"] = task?.onlineTestResult || 0;
+      data["evaluated"] = task?.evaluated?._id || null;
+      data["evaluationCompletedDate"] = task?.evaluationCompletedDate || null;
+      data["team"] = task?.team?._id || null;
+
+      return data;
+    },
     onSetTask() {
       this.task["createdDate"] = moment(this.task.createdDate).format("L");
-      this.task["status"] = this.task?.status?._id && this.task.status._id;
-      this.task["team"] = this.task?.team?._id && this.task.team._id;
+      // this.task["status"] = this.task?.status && this.task.status;
+      // this.task["team"] = this.task?.team?._id && this.task.team._id;
 
       this.$refs.taskForm.setFieldValue("Name", this.task.name);
       this.$refs.taskForm.setFieldValue("Created Date", this.task.createdDate);

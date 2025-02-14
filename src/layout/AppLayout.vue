@@ -1,13 +1,34 @@
 <script setup>
+import {
+  computed,
+  ref,
+  watch,
+  getCurrentInstance,
+  onMounted,
+  reactive,
+  onUnmounted,
+} from "vue";
+import { useUser } from "@/stores/user";
+import { storeToRefs } from "pinia";
+const { proxy } = getCurrentInstance();
+const $socket = proxy?.$socket;
 import { useLayout } from "@/layout/composables/layout";
-import { computed, ref, watch } from "vue";
-import AppFooter from "./AppFooter.vue";
+// import AppFooter from "./AppFooter.vue";
 import AppSidebar from "./AppSidebar.vue";
 import AppTopbar from "./AppTopbar.vue";
+
+const userStore = useUser();
+
+const modals = reactive({ team: false });
+
+const { isPrimaryTeamRequire, primaryTeam, myRole, myTeams, user } =
+  storeToRefs(userStore);
 
 const { layoutConfig, layoutState, isSidebarActive } = useLayout();
 
 const outsideClickListener = ref(null);
+
+const onPrimaryTeamBtn = ref(null);
 
 watch(isSidebarActive, (newVal) => {
   if (newVal) {
@@ -16,6 +37,24 @@ watch(isSidebarActive, (newVal) => {
     unbindOutsideClickListener();
   }
 });
+
+watch(
+  isPrimaryTeamRequire,
+  (newValue) => {
+    if (!newValue) {
+      if (!modals.team) {
+        modals.team = false;
+      } else {
+        modals.team = true;
+      }
+    } else {
+      modals.team = true;
+
+      // console.log("isPrimaryTeamRequired : ", newValue);
+    }
+  },
+  { immediate: true }
+);
 
 const containerClass = computed(() => {
   return {
@@ -60,6 +99,34 @@ function isOutsideClicked(event) {
     topbarEl.contains(event.target)
   );
 }
+
+const onClickTeamBtn = (event) => {
+  let btn = document.getElementById("onPrimaryTeamBtn");
+  btn.click();
+};
+
+const onlineInterval = ref(null);
+
+onMounted(() => {
+  onlineInterval.value = setInterval(() => {
+    // console.log(user.value._id);
+    $socket.emit("isOnline", {
+      isOnline: window.navigator.onLine,
+      _id: user.value._id,
+    });
+
+    $socket.on("onlineUsers");
+  }, 3000);
+  // setInterval(() => {
+  //   console.log($socket);
+  // }, 1000);
+  // this.$socket.emit("user", { me: this.userStore.me });
+});
+
+onUnmounted(() => {
+  // clearInterval();
+  // onlineInterval.value = null;
+});
 </script>
 
 <template>
@@ -75,6 +142,79 @@ function isOutsideClicked(event) {
       <!-- <app-footer></app-footer> -->
     </div>
     <div class="layout-mask animate-fadein"></div>
+
+    <Dialog
+      :visible="modals.team"
+      modal
+      :header="'Primary Team Required'"
+      :style="{ width: '40rem' }"
+      :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+      :draggable="false"
+      :closable="false"
+    >
+      <div class="flex flex-col gap-4">
+        <!-- ref="primaryTeam" -->
+        <v-form :autoComplete="'off'" @submit="userStore.onSetPrimaryTeam">
+          <div class="text-sm mb-6">
+            Please Select any one of the team below, because you are on multiple
+            team.
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <v-field
+              name="Team"
+              v-slot="{ value, handleChange, errors }"
+              :rules="{ required: true }"
+            >
+              <FloatLabel class="w-full" variant="in">
+                <Select
+                  id="primaryTeam"
+                  v-model="user.primaryTeam"
+                  :options="myTeams"
+                  :optionLabel="'team.name'"
+                  :optionValue="'team._id'"
+                  filter
+                  :maxSelectedLabels="3"
+                  class="w-full"
+                  :modelValue="value"
+                  @update:modelValue="handleChange"
+                />
+                <label for="primaryTeam">Primary Team</label>
+              </FloatLabel>
+              <v-message
+                name="Team"
+                as="span"
+                class="text-sm text-red-600 font-bold"
+              >
+                {{ errors[0] }}
+              </v-message>
+            </v-field>
+          </div>
+
+          <!-- type="submit" -->
+          <Button
+            label="Update Team"
+            rounded
+            severity="secondary"
+            type="submit"
+            :class="'!hidden'"
+            ref="onPrimaryTeamBtn"
+            id="onPrimaryTeamBtn"
+          />
+        </v-form>
+      </div>
+
+      <template #footer>
+        <div class="flex gap-6 mt-8">
+          <Button
+            label="Update"
+            rounded
+            @click.prevent="onClickTeamBtn($event)"
+            :class="'!text-sm !px-8'"
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 

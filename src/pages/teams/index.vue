@@ -3,6 +3,7 @@
     <div class="w-full flex justify-between items-center">
       <div class="font-bold text-primary text-2xl">Teams</div>
       <Button
+        v-if="myRole == 'Super Admin'"
         label="Add new team"
         size="small"
         @click="$router.push({ path: `/team/add` })"
@@ -36,7 +37,7 @@
           </template>
         </Column>
 
-        <Column header="Actions" class="w-1">
+        <Column header="Actions" class="w-1" v-if="myRole != 'Member'">
           <template #body="slotProps">
             <Button
               type="button"
@@ -68,8 +69,14 @@
 </template>
 
 <script>
+import { storeToRefs } from "pinia";
+import { useUser } from "@/stores/user";
 export default {
-  setup() {},
+  setup() {
+    let userStore = useUser();
+    let { myRole } = storeToRefs(userStore);
+    return { myRole };
+  },
   data() {
     return {
       allTeams: {},
@@ -79,7 +86,7 @@ export default {
           icon: "pi pi-eye",
           command: () => {
             this.$router.push({
-              path: `/user/${this.selectedRowId}`,
+              path: `/team/view/${this.selectedRowId}`,
             });
           },
         },

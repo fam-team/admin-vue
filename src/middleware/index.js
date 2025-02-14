@@ -1,36 +1,77 @@
-import { useUser } from '@/stores/user';
+// import router from "@/router";
+import { useUser } from "@/stores/user";
+import { storeToRefs } from "pinia";
+import { useRoute, useRouter } from "vue-router";
 
-const authMiddleware = async (to, from) => {
-    let token = window.localStorage.getItem('token');
-    let expiration = window.localStorage.getItem('expiration');
+const useAuthenticationMiddleware = ({ $socket }) => {
+  const authMiddleware = async (to, from) => {
+    let token = window.localStorage.getItem("token");
+    let expiration = window.localStorage.getItem("expiration");
     let now = new Date().getTime();
 
-    if (!token || token == null) {
-        window.localStorage.clear();
-        return { path: '/login' };
-    } else if (!expiration || now > expiration) {
-        window.localStorage.clear();
-        return { path: '/login' };
-    } else {
-        const userStore = useUser();
-        await userStore.getMe();
-    }
-};
+    const $router = useRouter();
 
-const unAuthMiddleware = (to, from) => {
-    let authPages = ['/login', '/register'];
+    if (!token || token == null) {
+      window.localStorage.clear();
+      return { path: "/login" };
+    } else if (!expiration || now > expiration) {
+      window.localStorage.clear();
+      return { path: "/login" };
+    } else {
+      const userStore = useUser();
+      await userStore.getMe();
+
+      // const { myRole } = storeToRefs(userStore);
+      // console.log(userStore.me.user);
+
+      const { myRole, user } = storeToRefs(userStore);
+
+      // let role = userStore?.me?.user?.role;
+
+      if (myRole.value) {
+        window.localStorage.setItem("role", myRole.value);
+      }
+
+      // console.log("$socket : ", $socket);
+
+      setInterval(() => {
+        $socket.emit("isOnline", {
+          isOnline: window.navigator.onLine,
+          _id: user.value._id,
+        });
+      }, 7000);
+
+      // console.log(role);
+
+      // if (role == "Member" && to.name == "task-add") {
+      //   // this.$router.push({ path: `/` });
+      //   return { path: `/tasks` };
+      // }
+
+      // console.log("to : ", to);
+      // console.log("from : ", from);
+    }
+  };
+
+  const unAuthMiddleware = (to, from) => {
+    let authPages = ["/login", "/register"];
 
     if (authPages.includes(to.path)) {
-        let token = window.localStorage.getItem('token');
-        let expiration = window.localStorage.getItem('expiration');
-        let now = new Date().getTime();
+      let token = window.localStorage.getItem("token");
+      let expiration = window.localStorage.getItem("expiration");
+      let now = new Date().getTime();
 
-        if (token) {
-            return { path: '/' };
-        } else if (now < expiration) {
-            return { path: '/' };
-        }
+      if (token) {
+        return { path: "/" };
+      } else if (now < expiration) {
+        return { path: "/" };
+      }
+
+      clearInterval();
     }
+  };
+
+  return { authMiddleware, unAuthMiddleware };
 };
 
-export { authMiddleware, unAuthMiddleware };
+export { useAuthenticationMiddleware };

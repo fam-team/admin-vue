@@ -1,7 +1,17 @@
 <script setup>
-import { ref } from "vue";
+import { ref, getCurrentInstance, onMounted } from "vue";
 import { useLayout } from "@/layout/composables/layout";
+import { useRouter } from "vue-router";
+import { useUser } from "@/stores/user";
+import { storeToRefs } from "pinia";
+const { proxy } = getCurrentInstance();
+const $socket = proxy?.$socket;
 // import AppConfigurator from "./AppConfigurator.vue";
+const router = useRouter();
+
+const userStore = useUser();
+
+const { me } = storeToRefs(userStore);
 
 const op = ref(null);
 
@@ -24,6 +34,30 @@ const items = ref([
   },
 ]);
 
+const onHandleUserMenu = ({ item }) => {
+  // console.log("object", item);
+  switch (item.label) {
+    case "Change Password":
+      router.push({ path: `/change-password` });
+      break;
+    case "My Profile":
+      router.push({ path: `/profile` });
+      break;
+    case "Sign Out":
+      window.localStorage.clear();
+      router.push({ path: `/login` });
+      break;
+    default:
+      return false;
+  }
+};
+
+onMounted(() => {
+  $socket.on("isOnline", (data) => {
+    console.log("isOnline from topbar : ", data);
+  });
+});
+
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
 </script>
 
@@ -37,6 +71,7 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
         <i class="pi pi-bars"></i>
       </button>
       <router-link to="/" class="layout-topbar-logo">
+        <Image src="/logo-white-vertical.png" width="120" />
         <!-- <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         fill-rule="evenodd"
@@ -57,7 +92,7 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
 
         <!-- <span>SAKAI</span> -->
 
-        <span>Famteam</span>
+        <!-- <span>Famteam</span> -->
       </router-link>
     </div>
 
@@ -124,11 +159,25 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
     </div>
 
     <Popover ref="op">
-      <div class="w-[15rem] h-full">
+      <div class="w-[20rem] h-full">
+        <div class="flex gap-4">
+          <div class="w-1/4">
+            <Image src="/images/user-avatar.svg" :imageClass="'w-full'" />
+          </div>
+          <div class="w-full flex flex-col gap-2">
+            <div class="font-bold text-lg">
+              {{ me?.user?.fullname || "User" }}
+            </div>
+            <div class="font-bold text-sm text-gray-500">
+              {{ me?.user?.username ? `@ ${me.user.username}` : "User" }}
+            </div>
+          </div>
+        </div>
+        <Divider />
         <Menu :model="items" :separator="true" :class="'!border-none'">
           <template #item="{ item }">
             <div
-              class="flex items-center gap-3 py-2 cursor-pointer"
+              class="flex items-center gap-3 pt-2 pb-3 cursor-pointer"
               @click="onHandleUserMenu({ item })"
             >
               <Image

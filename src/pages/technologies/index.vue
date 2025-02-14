@@ -3,6 +3,7 @@
     <div class="w-full flex justify-between items-center">
       <div class="font-bold text-primary text-2xl">Technologies</div>
       <Button
+        v-if="myRole != 'Member'"
         label="Add new technology"
         size="small"
         @click="$router.push({ path: `/technology/add` })"
@@ -35,7 +36,7 @@
           </template>
         </Column>
 
-        <Column header="Actions" class="w-1">
+        <Column header="Actions" class="w-1" v-if="myRole != 'Member'">
           <template #body="slotProps">
             <Button
               type="button"
@@ -67,8 +68,14 @@
 </template>
 
 <script>
+import { storeToRefs } from "pinia";
+import { useUser } from "@/stores/user";
 export default {
-  setup() {},
+  setup() {
+    let userStore = useUser();
+    let { myRole } = storeToRefs(userStore);
+    return { myRole };
+  },
   data() {
     return {
       allTechnologies: {},

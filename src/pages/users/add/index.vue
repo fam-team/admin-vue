@@ -1,15 +1,26 @@
 <template>
-    <div>
-        <Users :formType="'add'" :formID="''" />
-    </div>
+  <div>
+    <Users :formType="'add'" :formID="''" />
+  </div>
 </template>
 
 <script>
-import Users from '@/components/Forms/Users/index.vue';
+import Users from "@/components/Forms/Users/index.vue";
+import { useRouter } from "vue-router";
 export default {
-    components: {
-        Users
+  components: {
+    Users,
+  },
+  beforeRouteEnter(to, from, next) {
+    let $router = useRouter();
+    let role = window.localStorage.getItem("role");
+
+    if (role == "Member") {
+      $router.push({ path: `/technologies` });
     }
+
+    next();
+  },
 };
 </script>
 

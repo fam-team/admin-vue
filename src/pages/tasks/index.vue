@@ -1,15 +1,16 @@
 <template>
   <div class="grid grid-cols-1 gap-6">
-    <div class="w-full flex justify-between items-center">
+    <div class="w-full flex justify-between items-center mb-2">
       <div class="font-bold text-primary text-2xl">Tasks</div>
       <Button
+        v-if="myRole != 'Member'"
         label="Add new task"
         size="small"
         @click="$router.push({ path: `/task/add` })"
       />
     </div>
 
-    <div class="card p-6 rounded-xl shadow-md">
+    <div class="card p-6 rounded-xl shadow-md mb-0">
       <div class="flex gap-2 mb-4">
         <Image src="/images/filters-svgrepo.png" width="20" />
         <div class="font-bold text-lg">Filters</div>
@@ -62,7 +63,7 @@
             <label for="status">Status</label>
           </FloatLabel>
         </div>
-        <div class="">
+        <!-- <div class="">
           <IftaLabel>
             <InputText
               id="Name"
@@ -74,192 +75,264 @@
             />
             <label for="Name">Search by name</label>
           </IftaLabel>
-        </div>
+        </div> -->
       </div>
     </div>
 
     <div class="card p-6 rounded-xl shadow-md">
-      <DataTable
-        :value="allTasks?.docs && [...allTasks.docs]"
-        tableStyle="min-width: 50rem"
-        dataKey="_id"
-        :rowHover="true"
-        :loading="loading.tasks"
+      <div
+        class="flex w-full justify-center items-center flex-col gap-8"
+        v-if="!task.team || !task.user"
       >
-        <template #empty>
-          <div class="h-[4rem] flex justify-center items-center">
-            No admins found.
+        <Image src="/images/tasks_background.svg" width="400" />
+        <div class="flex flex-col items-center gap-4">
+          <div class="font-bold text-primary text lg">Team Required</div>
+          <div class="text-700 text-sm font-bold">
+            Please select any one team along with user to get their specific
+            task's.
           </div>
-        </template>
+        </div>
+      </div>
 
-        <Column field="name" header="Task Name"></Column>
-
-        <!-- <Column header="Team">
-          <template #body="slotProps">
-            <div>
-              {{ slotProps?.data?.team?.name && slotProps.data.team.name }}
+      <div class="" v-else>
+        <DataTable
+          :value="allTasks?.docs && [...allTasks.docs]"
+          tableStyle="min-width: 50rem"
+          dataKey="_id"
+          :rowHover="true"
+          :loading="loading.tasks"
+        >
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No admins found.
             </div>
           </template>
-        </Column> -->
 
-        <Column header="Created Date">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdDate
-                  ? onFormatDate(slotProps.data.createdDate)
-                  : `-`
-              }}
+          <Column field="name" header="Task Name"></Column>
+
+          <Column header="Created Date">
+            <template #body="slotProps">
+              <div>
+                {{
+                  slotProps?.data?.createdDate
+                    ? onFormatDate(slotProps.data.createdDate)
+                    : `-`
+                }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Status">
+            <template #body="slotProps">
+              <Badge
+                v-if="slotProps?.data?.status"
+                :value="slotProps.data.status.label"
+                :severity="
+                  slotProps?.data?.status?.label == 'Pending'
+                    ? 'danger'
+                    : 'success'
+                "
+              ></Badge>
+            </template>
+          </Column>
+
+          <Column header="Task Completed Date">
+            <template #body="slotProps">
+              <div>
+                {{
+                  slotProps?.data?.createdDate
+                    ? onFormatDate(slotProps.data.createdDate)
+                    : `-`
+                }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Online Test">
+            <template #body="slotProps">
+              <Badge
+                v-if="slotProps?.data?.onlineTestStatus"
+                :value="slotProps.data.onlineTestStatus.label"
+                :severity="
+                  slotProps?.data?.onlineTestStatus?.label == 'Pending'
+                    ? 'danger'
+                    : 'success'
+                "
+              ></Badge>
+            </template>
+          </Column>
+
+          <Column header="Evaluated">
+            <template #body="slotProps">
+              <Badge
+                v-if="slotProps?.data?.evaluated"
+                :value="slotProps.data.evaluated.type"
+                :severity="
+                  slotProps?.data?.evaluated?.type == 'Needs Work'
+                    ? 'danger'
+                    : slotProps?.data?.evaluated?.type == 'Improve Next'
+                    ? 'warn'
+                    : 'success'
+                "
+              ></Badge>
+            </template>
+          </Column>
+
+          <Column header="Actions" class="w-1">
+            <template #body="slotProps">
+              <template v-if="myRole == 'Member'">
+                <Button
+                  type="button"
+                  icon="pi pi-fw pi-pencil"
+                  @click="modals.task = true"
+                  size="small"
+                  severity="secondary"
+                  text
+                />
+              </template>
+              <template v-else>
+                <Button
+                  type="button"
+                  icon="pi pi-ellipsis-v"
+                  @click="toggleActions($event, slotProps.data._id)"
+                  aria-haspopup="true"
+                  aria-controls="overlay_menu"
+                  size="small"
+                  severity="secondary"
+                  text
+                />
+                <Menu
+                  ref="actionMenu"
+                  id="overlay_menu"
+                  :model="items"
+                  :popup="true"
+                />
+              </template>
+            </template>
+          </Column>
+        </DataTable>
+        <Paginator
+          :rows="allTasks.limit"
+          :totalRecords="allTasks.totalDocs"
+          :totalPages="allTasks.totalPages"
+          @page="getPage($event)"
+        ></Paginator>
+
+        <Dialog
+          :visible="modals.task"
+          modal
+          :header="'Update My Task'"
+          :style="{ width: '40rem' }"
+          :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+          :draggable="false"
+          :closable="false"
+        >
+          <v-form>
+            <div class="flex flex-col gap-4">
+              <div class="text-sm">Select one or more members to this team</div>
+
+              <IftaLabel>
+                <v-field
+                  name="Status"
+                  v-slot="{ value, handleChange, errors }"
+                  :rules="{ required: true }"
+                >
+                  <Select
+                    id="in_label"
+                    v-model="taskUpdate.status"
+                    :options="status"
+                    :optionLabel="'label'"
+                    :optionValue="'_id'"
+                    filter
+                    :maxSelectedLabels="3"
+                    :modelValue="value"
+                    @update:modelValue="handleChange"
+                    class="w-full"
+                  />
+                  <label for="in_label">Task Status</label>
+                  <v-message
+                    name="Status"
+                    as="span"
+                    class="text-sm text-red-600"
+                    >{{ errors[0] }}</v-message
+                  >
+                </v-field>
+              </IftaLabel>
+
+              <IftaLabel>
+                <v-field
+                  name="Status"
+                  v-slot="{ value, handleChange, errors }"
+                  :rules="{ required: true }"
+                >
+                  <Select
+                    id="in_label"
+                    v-model="taskUpdate.status"
+                    :options="status"
+                    :optionLabel="'label'"
+                    :optionValue="'_id'"
+                    filter
+                    :maxSelectedLabels="3"
+                    :modelValue="value"
+                    @update:modelValue="handleChange"
+                    class="w-full"
+                  />
+                  <label for="in_label">Online Test Status</label>
+                  <v-message
+                    name="Status"
+                    as="span"
+                    class="text-sm text-red-600"
+                    >{{ errors[0] }}</v-message
+                  >
+                </v-field>
+              </IftaLabel>
+
+              <!-- <IftaLabel>
+                <v-field
+                  name="Value"
+                  v-slot="{ value, handleChange, errors }"
+                  :rules="{ required: true }"
+                >
+                  <InputText
+                    id="Value"
+                    name="Value"
+                    v-model="status.value"
+                    :modelValue="value"
+                    @update:modelValue="handleChange"
+                    :class="'w-full'"
+                  />
+                  <label for="Value">Value</label>
+
+                  <v-message
+                    name="Value"
+                    as="span"
+                    class="text-sm text-red-600"
+                    >{{ errors[0] }}</v-message
+                  >
+                </v-field>
+              </IftaLabel> -->
+            </div>
+          </v-form>
+
+          <template #footer>
+            <div class="flex gap-6">
+              <Button
+                label="Close"
+                rounded
+                severity="secondary"
+                :class="'!text-sm !px-8'"
+                @click="modals.status = !modals.status"
+              />
+              <Button
+                label="Confirm assign"
+                :class="'!text-sm !px-8'"
+                @click="operationStore.onAddStatus()"
+                rounded
+              />
             </div>
           </template>
-        </Column>
-
-        <Column header="Status">
-          <template #body="slotProps">
-            <Badge
-              v-if="slotProps?.data?.status"
-              :value="slotProps.data.status.label"
-              :severity="
-                slotProps?.data?.status?.label == 'Pending'
-                  ? 'danger'
-                  : 'success'
-              "
-            ></Badge>
-          </template>
-        </Column>
-
-        <Column header="Task Completed Date">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdDate
-                  ? onFormatDate(slotProps.data.createdDate)
-                  : `-`
-              }}
-            </div>
-          </template>
-        </Column>
-
-        <Column header="Online Test">
-          <template #body="slotProps">
-            <Badge
-              v-if="slotProps?.data?.onlineTestStatus"
-              :value="slotProps.data.onlineTestStatus.label"
-              :severity="
-                slotProps?.data?.onlineTestStatus?.label == 'Pending'
-                  ? 'danger'
-                  : 'success'
-              "
-            ></Badge>
-          </template>
-        </Column>
-
-        <Column header="Evaluated">
-          <template #body="slotProps">
-            <Badge
-              v-if="slotProps?.data?.evaluated"
-              :value="slotProps.data.evaluated.type"
-              :severity="
-                slotProps?.data?.evaluated?.type == 'Needs Work'
-                  ? 'danger'
-                  : slotProps?.data?.evaluated?.type == 'Improve Next'
-                  ? 'warn'
-                  : 'success'
-              "
-            ></Badge>
-          </template>
-        </Column>
-
-        <!-- <Column header="Assign To">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.user?.fullname &&
-                `${slotProps.data.user.fullname}`
-              }}
-            </div>
-          </template>
-        </Column> -->
-
-        <!-- <Column header="Created Date">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdDate
-                  ? onFormatDate(slotProps.data.createdDate)
-                  : `-`
-              }}
-            </div>
-          </template>
-        </Column>
-
-        <Column header="Task Completed Date">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdDate
-                  ? onFormatDate(slotProps.data.createdDate)
-                  : `-`
-              }}
-            </div>
-          </template>
-        </Column>
-
-        <Column header="Evaluated">
-          <template #body="slotProps">
-            <Badge
-              v-if="slotProps?.data?.evaluated"
-              :value="slotProps.data.evaluated.type"
-              :severity="
-                slotProps?.data?.evaluated?.type == 'Needs Work'
-                  ? 'danger'
-                  : slotProps?.data?.evaluated?.type == 'Improve Next'
-                  ? 'warning'
-                  : 'success'
-              "
-            ></Badge>
-          </template>
-        </Column>
-
-        <Column header="Created By">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdBy?.username
-                  ? `${slotProps.data.createdBy.username}`
-                  : `-`
-              }}
-            </div>
-          </template>
-        </Column> -->
-
-        <Column header="Actions" class="w-1">
-          <template #body="slotProps">
-            <Button
-              type="button"
-              icon="pi pi-ellipsis-v"
-              @click="toggleActions($event, slotProps.data._id)"
-              aria-haspopup="true"
-              aria-controls="overlay_menu"
-              size="small"
-              severity="secondary"
-              text
-            />
-            <Menu
-              ref="actionMenu"
-              id="overlay_menu"
-              :model="items"
-              :popup="true"
-            />
-          </template>
-        </Column>
-      </DataTable>
-      <Paginator
-        :rows="allTasks.limit"
-        :totalRecords="allTasks.totalDocs"
-        :totalPages="allTasks.totalPages"
-        @page="getPage($event)"
-      ></Paginator>
+        </Dialog>
+      </div>
     </div>
   </div>
 </template>
@@ -271,8 +344,8 @@ import moment from "moment";
 export default {
   setup() {
     let userStore = useUser();
-    let { myTeams } = storeToRefs(userStore);
-    return { myTeams, userStore };
+    let { myTeams, myRole } = storeToRefs(userStore);
+    return { myTeams, myRole, userStore };
   },
   data() {
     return {
@@ -332,6 +405,12 @@ export default {
         teamMembers: [],
         user: null,
       },
+      modals: {
+        task: false,
+      },
+      taskUpdate: {
+        status: null,
+      },
     };
   },
   watch: {
@@ -341,6 +420,7 @@ export default {
           let teamId = this.myTeams.find((item) => item.team._id == newValue);
 
           if (teamId?.team?._id) {
+            this.task.user = null;
             await this.onGetTeamMembers({ id: teamId.team._id });
           }
         }
@@ -353,6 +433,7 @@ export default {
           console.log(newValue);
           // let teamId = this.myTeams.find((item) => item.team._id == newValue);
           // this.task.user = newValue;
+          this.allTasks = {};
           await this.onGetTasks();
           // if (teamId?.team?._id) {
           // }
@@ -448,7 +529,8 @@ export default {
       } catch (error) {
         console.error("Error : ", error);
       } finally {
-        await this.onGetTasks();
+        // TODO
+        // await this.onGetTasks();
       }
     },
     async onGetTeamMembers({ id }) {
@@ -474,6 +556,9 @@ export default {
   async created() {
     await this.onGetAllStatus();
     // await this.onGetTasks();
+  },
+  mounted() {
+    this.$socket.emit("user", { me: this.userStore.me });
   },
 };
 </script>

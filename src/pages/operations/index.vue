@@ -1,12 +1,23 @@
 <template>
-  <div class="flex gap-4">
-    <div class="w-2/6">
-      <PanelMenu class="w-full" :model="panelItems" />
+  <div class="grid grid-cols-1 gap-6">
+    <div class="w-full flex justify-between items-center mb-2">
+      <div class="font-bold text-primary text-2xl">operations</div>
+      <Button
+        label="Go to dashboard"
+        size="small"
+        @click="$router.push({ path: `/` })"
+      />
     </div>
-    <div class="w-4/6">
-      <KeepAlive>
-        <Component :is="steps[currentStep].component" />
-      </KeepAlive>
+
+    <div class="flex gap-4">
+      <div class="w-2/6">
+        <PanelMenu class="w-full" :model="panelItems" />
+      </div>
+      <div class="w-4/6">
+        <KeepAlive>
+          <Component :is="steps[currentStep].component" />
+        </KeepAlive>
+      </div>
     </div>
   </div>
 </template>
@@ -14,6 +25,7 @@
 <script>
 import { storeToRefs } from "pinia";
 import { useOperations } from "@/stores/operations";
+import { useRouter } from "vue-router";
 
 export default {
   setup() {
@@ -55,6 +67,11 @@ export default {
             this.operationStore.$patch({ currentStep: 1 });
           },
         },
+        {
+          label: "Teams Logo",
+          icon: "pi pi-fw pi-cloud-upload",
+          command: () => {},
+        },
       ],
     };
   },
@@ -62,6 +79,17 @@ export default {
     await this.operationStore.onInit(this.$axios);
   },
   methods: {},
+  // beforeRouteEnter(to, from, next) {
+  //   let $router = useRouter();
+
+  //   let role = window.localStorage.getItem("role");
+
+  //   if (role != "Super Admin") {
+  //     $router.push({ path: `/` });
+  //   }
+
+  //   next();
+  // },
 };
 </script>
 

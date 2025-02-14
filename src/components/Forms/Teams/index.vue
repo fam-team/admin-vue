@@ -92,7 +92,14 @@
           :value="leads && [...leads]"
           tableStyle="min-width: 50rem"
           :rowHover="true"
+          :loading="loadings.teamUsers"
         >
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No team leads found.
+            </div>
+          </template>
+
           <Column header="Team">
             <template #body="slotProps">
               <div>{{ slotProps?.data?.team?.name }}</div>
@@ -150,7 +157,14 @@
           :value="members && [...members]"
           tableStyle="min-width: 50rem"
           :rowHover="true"
+          :loading="loadings.teamUsers"
         >
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No team members found.
+            </div>
+          </template>
+
           <Column header="Team">
             <template #body="slotProps">
               <div>{{ slotProps?.data?.team?.name }}</div>
@@ -324,6 +338,10 @@ export default {
       allTechnologies: [],
       selectedLeads: [],
       selectedMembers: [],
+      loadings: {
+        teamUsers: false,
+        // teamLeads: false,
+      },
     };
   },
   computed: {
@@ -380,7 +398,7 @@ export default {
       }
     },
     async onUpdateTeam() {
-      const { name, description } = this.team;
+      const { name, description, technologies } = this.team;
       try {
         let { data } = await this.$axios({
           url: `/team/${this.formID}`,
@@ -388,7 +406,7 @@ export default {
           headers: {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
-          data: { name, description },
+          data: { name, description, technologies },
         });
         this.$router.push({ path: `/teams` });
       } catch (error) {
@@ -466,6 +484,7 @@ export default {
       }
     },
     async onGetUsers() {
+      this.loadings.teamUsers = true;
       try {
         let { data } = await this.$axios({
           url: `/team-user/${this.$route.params.id}`,
@@ -477,6 +496,8 @@ export default {
         this.teamUsers = data?.data && [...data.data];
       } catch (error) {
         console.error("Error : ", error);
+      } finally {
+        this.loadings.teamUsers = false;
       }
     },
     async onDeleteUser(id) {

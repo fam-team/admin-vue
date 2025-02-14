@@ -63,7 +63,7 @@ const model = ref([
     items: [
       {
         label: "Manage",
-        icon: "pi pi-fw pi-cog",
+        icon: "pi pi-fw pi-database",
         items: [
           {
             label: "Users",
@@ -94,7 +94,7 @@ const model = ref([
         items: [
           {
             label: "Profile",
-            icon: "pi pi-fw pi-pencil",
+            icon: "pi pi-fw pi-user-edit",
             to: "/profile",
           },
           {

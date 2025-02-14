@@ -5,11 +5,17 @@
       :style="{ backgroundImage: `url(${image_url})` }"
     ></div>
     <div class="w-1/2 h-screen flex justify-center items-center">
-      <div class="w-3/5 shadow-xl rounded-3xl px-6 py-10">
+      <div class="w-3/5 shadow-xl border rounded-3xl px-6 py-10">
         <div class="flex justify-center">
-          <Image src="/favicon.jpeg" width="80" :imageClass="''" />
+          <Image
+            src="/logo-white.png"
+            width="120"
+            :imageClass="'rounded-xl border shadow-md'"
+          />
         </div>
-        <div class="text-lg font-bold w-full text-center pt-4 pb-6">
+        <div
+          class="text-lg font-bold w-full text-center pt-4 pb-6 text-primary"
+        >
           Login to your account
         </div>
 
@@ -59,15 +65,21 @@
             </IftaLabel>
           </div>
 
-          <Button label="Login" :class="'!mt-8 w-full'" type="submit" rounded />
+          <Button
+            label="Login"
+            :class="'!mt-8 w-full'"
+            :loading="loading.login"
+            type="submit"
+            rounded
+          />
         </v-form>
 
-        <div class="text-sm text-center py-6">
+        <!-- <div class="text-sm text-center py-6">
           Don't have an account?
           <router-link :to="'/auth/login'" :class="'font-bold'"
             >signup</router-link
           >
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
@@ -110,15 +122,19 @@ export default {
         username: null,
         password: null,
       },
+      loading: {
+        login: false,
+      },
     };
   },
   methods: {
-    async onLogin(payload) {
+    async onLogin() {
+      this.loading.login = true;
       try {
         let { data } = await this.$axios({
           url: `/login`,
           method: "POST",
-          data: payload,
+          data: { ...this.login },
         });
         window.localStorage.setItem("token", data?.data?.token || null);
         window.localStorage.setItem(
@@ -127,7 +143,16 @@ export default {
         );
         return this.$router.push({ path: `/` });
       } catch (error) {
+        this.$toast.add({
+          severity: "error",
+          summary: "Authentication Failed",
+          detail:
+            "Invalid email or password please ensure your credentials are correct.",
+          life: 3000,
+        });
         console.error("Error : ", error);
+      } finally {
+        this.loading.login = false;
       }
     },
   },

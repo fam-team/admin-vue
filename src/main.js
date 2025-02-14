@@ -15,6 +15,7 @@ import Aura from "@primevue/themes/aura";
 import PrimeVue from "primevue/config";
 import ConfirmationService from "primevue/confirmationservice";
 import ToastService from "primevue/toastservice";
+import apexChart from "@/plugins/apexCharts";
 
 import "@/assets/styles.scss";
 import "@/assets/tailwind.css";
@@ -41,4 +42,5 @@ app.use(sweetAlert);
 app.use(vueMultiselect);
 app.use(flatPickr);
 app.use(swiper);
+app.use(apexChart);
 app.mount("#app");

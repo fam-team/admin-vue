@@ -17,6 +17,7 @@
         :value="allEvaluateds && [...allEvaluateds]"
         tableStyle="min-width: 50rem"
         :rowHover="true"
+        :loading="loadings.evaluated"
       >
         <template #empty>
           <div class="h-[4rem] flex justify-center items-center">
@@ -154,13 +155,21 @@ import moment from "moment";
 export default {
   setup() {
     const operationStore = useOperations();
-    const { allEvaluateds, modals, evaluated } = storeToRefs(operationStore);
+    const { allEvaluateds, modals, evaluated, loadings } =
+      storeToRefs(operationStore);
 
     const createdAt = (date) => {
       return moment(date).format("lll");
     };
 
-    return { allEvaluateds, createdAt, modals, evaluated, operationStore };
+    return {
+      allEvaluateds,
+      createdAt,
+      modals,
+      evaluated,
+      loadings,
+      operationStore,
+    };
   },
 };
 </script>

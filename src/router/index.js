@@ -1,6 +1,29 @@
+import { io } from "socket.io-client";
 import AppLayout from "@/layout/AppLayout.vue";
-import { authMiddleware, unAuthMiddleware } from "@/middleware/index.js";
+import { useAuthenticationMiddleware } from "@/middleware/index.js";
 import { createRouter, createWebHistory } from "vue-router";
+import { useUserMiddleware } from "@/middleware/user.js";
+
+const socketURL = `${import.meta.env.VITE_SOCKET_URL}`;
+
+const $socket = io(socketURL, {
+  cors: {
+    origin: "*",
+  },
+  transports: ["websocket"],
+});
+
+// return (app.config.globalProperties.$socket = socketInstance);
+// export default {
+//   install: (app, options) => {
+//   },
+// };
+
+const { superAdminRole } = useUserMiddleware({ $socket });
+
+const { authMiddleware, unAuthMiddleware } = useAuthenticationMiddleware({
+  $socket,
+});
 
 const router = createRouter({
   history: createWebHistory(),
@@ -44,11 +67,17 @@ const router = createRouter({
           path: "/team/add",
           name: "team-add",
           component: () => import("@/pages/teams/add/index.vue"),
+          // beforeEnter: authMiddleware,
         },
         {
           path: "/team/edit/:id",
           name: "team-edit",
           component: () => import("@/pages/teams/edit/index.vue"),
+        },
+        {
+          path: "/team/view/:id",
+          name: "team-view",
+          component: () => import("@/pages/teams/view/index.vue"),
         },
         {
           path: "/technologies",
@@ -89,6 +118,7 @@ const router = createRouter({
           path: "/operations",
           name: "operations",
           component: () => import("@/pages/operations/index.vue"),
+          beforeEnter: superAdminRole,
         },
         {
           path: "/tasks",
@@ -115,6 +145,11 @@ const router = createRouter({
           name: "profile",
           component: () => import("@/pages/profile/index.vue"),
         },
+        {
+          path: "/change-password",
+          name: "change-password",
+          component: () => import("@/pages/change-password/index.vue"),
+        },
       ],
     },
     {
@@ -123,6 +158,12 @@ const router = createRouter({
       beforeEnter: unAuthMiddleware,
       // component: () => import('@/views/pages/Landing.vue')
     },
+    // {
+    //   path: "/change-password",
+    //   name: "change-password",
+    //   beforeEnter: unAuthMiddleware,
+    //   component: () => import("@/pages/change-password/index.vue"),
+    // },
     {
       path: "/pages/notfound",
       name: "notfound",
