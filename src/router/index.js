@@ -1,7 +1,11 @@
 import { io } from "socket.io-client";
 import AppLayout from "@/layout/AppLayout.vue";
 import { useAuthenticationMiddleware } from "@/middleware/index.js";
-import { createRouter, createWebHistory } from "vue-router";
+import {
+  createRouter,
+  createWebHistory,
+  createWebHashHistory,
+} from "vue-router";
 import { useUserMiddleware } from "@/middleware/user.js";
 
 const socketURL = `${import.meta.env.VITE_SOCKET_URL}`;
@@ -26,7 +30,7 @@ const { authMiddleware, unAuthMiddleware } = useAuthenticationMiddleware({
 });
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes: [
     {
       path: "/",
