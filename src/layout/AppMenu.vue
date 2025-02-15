@@ -10,6 +10,11 @@ const model = ref([
   },
   {
     items: [
+      { label: "Tasks Board", icon: "pi pi-fw pi-briefcase", to: "/tasks" },
+    ],
+  },
+  {
+    items: [
       { label: "Resource", icon: "pi pi-fw pi-file-word", to: "/resources" },
     ],
   },
@@ -58,7 +63,7 @@ const model = ref([
     items: [
       {
         label: "Manage",
-        icon: "pi pi-fw pi-cog",
+        icon: "pi pi-fw pi-database",
         items: [
           {
             label: "Users",
@@ -89,13 +94,13 @@ const model = ref([
         items: [
           {
             label: "Profile",
-            icon: "pi pi-fw pi-pencil",
-            to: "/users",
+            icon: "pi pi-fw pi-user-edit",
+            to: "/profile",
           },
           {
             label: "Operations",
             icon: "pi pi-fw pi-sitemap",
-            to: "/teams",
+            to: "/operations",
           },
           // {
           //     label: 'Technologies',

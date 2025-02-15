@@ -1,18 +1,78 @@
 <script setup>
-import { useLayout } from '@/layout/composables/layout';
-import AppConfigurator from './AppConfigurator.vue';
+import { ref, getCurrentInstance, onMounted } from "vue";
+import { useLayout } from "@/layout/composables/layout";
+import { useRouter } from "vue-router";
+import { useUser } from "@/stores/user";
+import { storeToRefs } from "pinia";
+const { proxy } = getCurrentInstance();
+const $socket = proxy?.$socket;
+// import AppConfigurator from "./AppConfigurator.vue";
+const router = useRouter();
+
+const userStore = useUser();
+
+const { me } = storeToRefs(userStore);
+
+const op = ref(null);
+
+const toggle = (event) => {
+  op.value.toggle(event);
+};
+
+const items = ref([
+  {
+    label: "Change Password",
+    icon: "pi pi-plus",
+  },
+  {
+    label: "My Profile",
+    icon: "pi pi-search",
+  },
+  {
+    label: "Sign Out",
+    icon: "pi pi-search",
+  },
+]);
+
+const onHandleUserMenu = ({ item }) => {
+  // console.log("object", item);
+  switch (item.label) {
+    case "Change Password":
+      router.push({ path: `/change-password` });
+      break;
+    case "My Profile":
+      router.push({ path: `/profile` });
+      break;
+    case "Sign Out":
+      window.localStorage.clear();
+      router.push({ path: `/login` });
+      break;
+    default:
+      return false;
+  }
+};
+
+onMounted(() => {
+  $socket.on("isOnline", (data) => {
+    console.log("isOnline from topbar : ", data);
+  });
+});
 
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
 </script>
 
 <template>
-    <div class="layout-topbar">
-        <div class="layout-topbar-logo-container">
-            <button class="layout-menu-button layout-topbar-action" @click="toggleMenu">
-                <i class="pi pi-bars"></i>
-            </button>
-            <router-link to="/" class="layout-topbar-logo">
-                <!-- <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <div class="layout-topbar">
+    <div class="layout-topbar-logo-container">
+      <button
+        class="layout-menu-button layout-topbar-action"
+        @click="toggleMenu"
+      >
+        <i class="pi pi-bars"></i>
+      </button>
+      <router-link to="/" class="layout-topbar-logo">
+        <Image src="/logo-white-vertical.png" width="120" />
+        <!-- <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         fill-rule="evenodd"
                         clip-rule="evenodd"
@@ -30,52 +90,112 @@ const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
                     </g>
                 </svg> -->
 
-                <!-- <span>SAKAI</span> -->
+        <!-- <span>SAKAI</span> -->
 
-                <span>Famteam</span>
-            </router-link>
-        </div>
+        <!-- <span>Famteam</span> -->
+      </router-link>
+    </div>
 
-        <div class="layout-topbar-actions">
-            <div class="layout-config-menu">
-                <button type="button" class="layout-topbar-action" @click="toggleDarkMode">
-                    <i :class="['pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]"></i>
-                </button>
-                <div class="relative">
-                    <button
-                        v-styleclass="{ selector: '@next', enterFromClass: 'hidden', enterActiveClass: 'animate-scalein', leaveToClass: 'hidden', leaveActiveClass: 'animate-fadeout', hideOnOutsideClick: true }"
-                        type="button"
-                        class="layout-topbar-action layout-topbar-action-highlight"
-                    >
-                        <i class="pi pi-palette"></i>
-                    </button>
-                    <AppConfigurator />
-                </div>
-            </div>
+    <div class="layout-topbar-actions">
+      <div class="layout-config-menu">
+        <button
+          type="button"
+          class="layout-topbar-action"
+          @click="toggleDarkMode"
+        >
+          <i
+            :class="['pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]"
+          ></i>
+        </button>
+        <!-- <div class="relative">
+          <button
+            v-styleclass="{
+              selector: '@next',
+              enterFromClass: 'hidden',
+              enterActiveClass: 'animate-scalein',
+              leaveToClass: 'hidden',
+              leaveActiveClass: 'animate-fadeout',
+              hideOnOutsideClick: true,
+            }"
+            type="button"
+            class="layout-topbar-action layout-topbar-action-highlight"
+          >
+            <i class="pi pi-palette"></i>
+          </button>
+          <AppConfigurator />
+        </div> -->
+      </div>
 
-            <button
-                class="layout-topbar-menu-button layout-topbar-action"
-                v-styleclass="{ selector: '@next', enterFromClass: 'hidden', enterActiveClass: 'animate-scalein', leaveToClass: 'hidden', leaveActiveClass: 'animate-fadeout', hideOnOutsideClick: true }"
-            >
-                <i class="pi pi-ellipsis-v"></i>
-            </button>
+      <button
+        class="layout-topbar-menu-button layout-topbar-action"
+        v-styleclass="{
+          selector: '@next',
+          enterFromClass: 'hidden',
+          enterActiveClass: 'animate-scalein',
+          leaveToClass: 'hidden',
+          leaveActiveClass: 'animate-fadeout',
+          hideOnOutsideClick: true,
+        }"
+      >
+        <i class="pi pi-ellipsis-v"></i>
+      </button>
 
-            <div class="layout-topbar-menu hidden lg:block">
-                <div class="layout-topbar-menu-content">
-                    <button type="button" class="layout-topbar-action">
+      <div class="layout-topbar-menu hidden lg:block">
+        <div class="layout-topbar-menu-content">
+          <!-- <button type="button" class="layout-topbar-action">
                         <i class="pi pi-calendar"></i>
                         <span>Calendar</span>
                     </button>
                     <button type="button" class="layout-topbar-action">
                         <i class="pi pi-inbox"></i>
                         <span>Messages</span>
-                    </button>
-                    <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-user"></i>
-                        <span>Profile</span>
-                    </button>
-                </div>
-            </div>
+                    </button> -->
+          <button type="button" class="layout-topbar-action" @click="toggle">
+            <i class="pi pi-user"></i>
+            <span>Profile</span>
+          </button>
         </div>
+      </div>
     </div>
+
+    <Popover ref="op">
+      <div class="w-[20rem] h-full">
+        <div class="flex gap-4">
+          <div class="w-1/4">
+            <Image src="/images/user-avatar.svg" :imageClass="'w-full'" />
+          </div>
+          <div class="w-full flex flex-col gap-2">
+            <div class="font-bold text-lg">
+              {{ me?.user?.fullname || "User" }}
+            </div>
+            <div class="font-bold text-sm text-gray-500">
+              {{ me?.user?.username ? `@ ${me.user.username}` : "User" }}
+            </div>
+          </div>
+        </div>
+        <Divider />
+        <Menu :model="items" :separator="true" :class="'!border-none'">
+          <template #item="{ item }">
+            <div
+              class="flex items-center gap-3 pt-2 pb-3 cursor-pointer"
+              @click="onHandleUserMenu({ item })"
+            >
+              <Image
+                width="23"
+                :src="
+                  item.label == 'Change Password'
+                    ? '/icons/password-icon.svg'
+                    : item.label == 'My Profile'
+                    ? '/icons/profile-edit-icon.png'
+                    : '/icons/signout-icon.png'
+                "
+              />
+              <div>{{ item.label }}</div>
+              <!-- {{ JSON.stringify(item) }} -->
+            </div>
+          </template>
+        </Menu>
+      </div>
+    </Popover>
+  </div>
 </template>

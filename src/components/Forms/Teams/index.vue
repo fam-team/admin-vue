@@ -46,6 +46,21 @@
             />
             <label for="description">Description</label>
           </IftaLabel>
+
+          <FloatLabel class="w-full" variant="in">
+            <MultiSelect
+              id="in_label"
+              v-model="team.technologies"
+              :options="allTechnologies"
+              :optionLabel="'name'"
+              :optionValue="'_id'"
+              filter
+              :maxSelectedLabels="3"
+              class="w-full"
+              variant="filled"
+            />
+            <label for="in_label">Skills</label>
+          </FloatLabel>
         </div>
 
         <div class="flex justify-end">
@@ -60,121 +75,137 @@
       </v-form>
     </div>
 
-    <div class="card shadow-md">
-      <div class="col-12 w-full flex justify-between items-center">
-        <div class="font-bold text-primary">Team Leads</div>
-        <Button
-          label="Assign Leads"
-          size="small"
-          @click="modals.leads = !modals.leads"
-        />
-      </div>
+    <template v-if="formType == 'edit'">
+      <div class="card shadow-md">
+        <div class="col-12 w-full flex justify-between items-center">
+          <div class="font-bold text-primary">Team Leads</div>
+          <Button
+            label="Assign Leads"
+            size="small"
+            @click="modals.leads = !modals.leads"
+          />
+        </div>
 
-      <Divider :class="'!mb-8'" />
+        <Divider :class="'!mb-8'" />
 
-      <DataTable
-        :value="leads && [...leads]"
-        tableStyle="min-width: 50rem"
-        :rowHover="true"
-      >
-        <Column header="Team">
-          <template #body="slotProps">
-            <div>{{ slotProps?.data?.team?.name }}</div>
-          </template>
-        </Column>
-
-        <Column header="User">
-          <template #body="slotProps">
-            <div>{{ slotProps?.data?.user?.fullname }}</div>
-          </template>
-        </Column>
-
-        <Column header="Created At">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdAt
-                  ? createdAt(slotProps.data.createdAt)
-                  : "-"
-              }}
+        <DataTable
+          :value="leads && [...leads]"
+          tableStyle="min-width: 50rem"
+          :rowHover="true"
+          :loading="loadings.teamUsers"
+        >
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No team leads found.
             </div>
           </template>
-        </Column>
 
-        <Column header="Action" class="w-1">
-          <template #body="slotProps">
-            <Button
-              type="button"
-              icon="pi pi-fw pi-trash"
-              @click="onDeleteUser(slotProps.data._id)"
-              aria-haspopup="true"
-              aria-controls="overlay_menu"
-              size="small"
-              severity="danger"
-              text
-            />
-          </template>
-        </Column>
-      </DataTable>
-    </div>
+          <Column header="Team">
+            <template #body="slotProps">
+              <div>{{ slotProps?.data?.team?.name }}</div>
+            </template>
+          </Column>
 
-    <div class="card shadow-md">
-      <div class="col-12 w-full flex justify-between items-center">
-        <div class="font-bold text-primary">Team Members</div>
-        <Button
-          label="Assign Members"
-          size="small"
-          @click="modals.members = !modals.members"
-        />
+          <Column header="User">
+            <template #body="slotProps">
+              <div>{{ slotProps?.data?.user?.fullname }}</div>
+            </template>
+          </Column>
+
+          <Column header="Created At">
+            <template #body="slotProps">
+              <div>
+                {{
+                  slotProps?.data?.createdAt
+                    ? createdAt(slotProps.data.createdAt)
+                    : "-"
+                }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Action" class="w-1">
+            <template #body="slotProps">
+              <Button
+                type="button"
+                icon="pi pi-fw pi-trash"
+                @click="onDeleteUser(slotProps.data._id)"
+                aria-haspopup="true"
+                aria-controls="overlay_menu"
+                size="small"
+                severity="danger"
+                text
+              />
+            </template>
+          </Column>
+        </DataTable>
       </div>
 
-      <Divider :class="'!mb-8'" />
+      <div class="card shadow-md">
+        <div class="col-12 w-full flex justify-between items-center">
+          <div class="font-bold text-primary">Team Members</div>
+          <Button
+            label="Assign Members"
+            size="small"
+            @click="modals.members = !modals.members"
+          />
+        </div>
 
-      <DataTable
-        :value="members && [...members]"
-        tableStyle="min-width: 50rem"
-        :rowHover="true"
-      >
-        <Column header="Team">
-          <template #body="slotProps">
-            <div>{{ slotProps?.data?.team?.name }}</div>
-          </template>
-        </Column>
+        <Divider :class="'!mb-8'" />
 
-        <Column header="User">
-          <template #body="slotProps">
-            <div>{{ slotProps?.data?.user?.fullname }}</div>
-          </template>
-        </Column>
-
-        <Column header="Created At">
-          <template #body="slotProps">
-            <div>
-              {{
-                slotProps?.data?.createdAt
-                  ? createdAt(slotProps.data.createdAt)
-                  : "-"
-              }}
+        <DataTable
+          :value="members && [...members]"
+          tableStyle="min-width: 50rem"
+          :rowHover="true"
+          :loading="loadings.teamUsers"
+        >
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No team members found.
             </div>
           </template>
-        </Column>
 
-        <Column header="Action" class="w-1">
-          <template #body="slotProps">
-            <Button
-              type="button"
-              icon="pi pi-fw pi-trash"
-              @click="onDeleteUser(slotProps.data._id)"
-              aria-haspopup="true"
-              aria-controls="overlay_menu"
-              size="small"
-              severity="danger"
-              text
-            />
-          </template>
-        </Column>
-      </DataTable>
-    </div>
+          <Column header="Team">
+            <template #body="slotProps">
+              <div>{{ slotProps?.data?.team?.name }}</div>
+            </template>
+          </Column>
+
+          <Column header="User">
+            <template #body="slotProps">
+              <div>{{ slotProps?.data?.user?.fullname }}</div>
+            </template>
+          </Column>
+
+          <Column header="Created At">
+            <template #body="slotProps">
+              <div>
+                {{
+                  slotProps?.data?.createdAt
+                    ? createdAt(slotProps.data.createdAt)
+                    : "-"
+                }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Action" class="w-1">
+            <template #body="slotProps">
+              <Button
+                type="button"
+                icon="pi pi-fw pi-trash"
+                @click="onDeleteUser(slotProps.data._id)"
+                aria-haspopup="true"
+                aria-controls="overlay_menu"
+                size="small"
+                severity="danger"
+                text
+              />
+            </template>
+          </Column>
+        </DataTable>
+      </div>
+    </template>
 
     <Dialog
       :visible="modals.leads"
@@ -295,6 +326,7 @@ export default {
       team: {
         name: null,
         description: null,
+        technologies: [],
       },
       modals: {
         leads: false,
@@ -303,8 +335,13 @@ export default {
       teamUsers: [],
       allLeads: [],
       allMembers: [],
+      allTechnologies: [],
       selectedLeads: [],
       selectedMembers: [],
+      loadings: {
+        teamUsers: false,
+        // teamLeads: false,
+      },
     };
   },
   computed: {
@@ -320,10 +357,11 @@ export default {
   async mounted() {
     if (this.formType == "edit") {
       await this.onGetTeam();
+      await this.onGetAllAdmins();
+      await this.onGetAllMembers();
+      await this.onGetUsers();
     }
-    await this.onGetUsers();
-    await this.onGetAllAdmins();
-    await this.onGetAllMembers();
+    await this.onGetTechnologies();
   },
   methods: {
     onCloseModel(e, type) {
@@ -360,7 +398,7 @@ export default {
       }
     },
     async onUpdateTeam() {
-      const { name, description } = this.team;
+      const { name, description, technologies } = this.team;
       try {
         let { data } = await this.$axios({
           url: `/team/${this.formID}`,
@@ -368,7 +406,7 @@ export default {
           headers: {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
-          data: { name, description },
+          data: { name, description, technologies },
         });
         this.$router.push({ path: `/teams` });
       } catch (error) {
@@ -414,7 +452,6 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-        // console.log("Members : ", data);
         this.allMembers = data?.data && [...data.data];
       } catch (error) {
         console.error("Error : ", error);
@@ -447,6 +484,7 @@ export default {
       }
     },
     async onGetUsers() {
+      this.loadings.teamUsers = true;
       try {
         let { data } = await this.$axios({
           url: `/team-user/${this.$route.params.id}`,
@@ -458,6 +496,8 @@ export default {
         this.teamUsers = data?.data && [...data.data];
       } catch (error) {
         console.error("Error : ", error);
+      } finally {
+        this.loadings.teamUsers = false;
       }
     },
     async onDeleteUser(id) {
@@ -472,6 +512,21 @@ export default {
         await this.onGetUsers();
       } catch (error) {
         console.error("Error : ", error);
+      }
+    },
+    async onGetTechnologies() {
+      try {
+        let { data } = await this.$axios({
+          url: `/technologies`,
+          method: "GET",
+          headers: {
+            Authorization: "Bearer " + window.localStorage.getItem("token"),
+          },
+        });
+        // console.log("Technolgy : ", data);
+        this.allTechnologies = data?.data && [...data.data];
+      } catch (error) {
+        console.error("Error");
       }
     },
   },

@@ -15,4 +15,4 @@ api-generator/typedoc.json
 
 .vscode
 .env.local
-vercel.json
+/.vercel
