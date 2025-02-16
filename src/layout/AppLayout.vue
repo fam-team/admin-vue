@@ -10,8 +10,6 @@ import {
 } from "vue";
 import { useUser } from "@/stores/user";
 import { storeToRefs } from "pinia";
-const { proxy } = getCurrentInstance();
-const $socket = proxy?.$socket;
 import { useLayout } from "@/layout/composables/layout";
 // import AppFooter from "./AppFooter.vue";
 import AppSidebar from "./AppSidebar.vue";
@@ -103,28 +101,9 @@ const onClickTeamBtn = (event) => {
   btn.click();
 };
 
-const onlineInterval = ref(null);
+onMounted(() => {});
 
-onMounted(() => {
-  onlineInterval.value = setInterval(() => {
-    // console.log(user.value._id);
-    $socket.emit("isOnline", {
-      isOnline: window.navigator.onLine,
-      _id: user.value._id,
-    });
-
-    $socket.on("onlineUsers");
-  }, 3000);
-  // setInterval(() => {
-  //   console.log($socket);
-  // }, 1000);
-  // this.$socket.emit("user", { me: this.userStore.me });
-});
-
-onUnmounted(() => {
-  // clearInterval();
-  // onlineInterval.value = null;
-});
+onUnmounted(() => {});
 </script>
 
 <template>

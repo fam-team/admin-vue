@@ -1,4 +1,4 @@
-import { io } from "socket.io-client";
+// import { io } from "socket.io-client";
 import AppLayout from "@/layout/AppLayout.vue";
 import { useAuthenticationMiddleware } from "@/middleware/index.js";
 import {
@@ -8,29 +8,12 @@ import {
 } from "vue-router";
 import { useUserMiddleware } from "@/middleware/user.js";
 
-const socketURL = `${import.meta.env.VITE_SOCKET_URL}`;
+const { superAdminRole } = useUserMiddleware();
 
-const $socket = io(socketURL, {
-  cors: {
-    origin: "*",
-  },
-  transports: ["websocket"],
-});
-
-// return (app.config.globalProperties.$socket = socketInstance);
-// export default {
-//   install: (app, options) => {
-//   },
-// };
-
-const { superAdminRole } = useUserMiddleware({ $socket });
-
-const { authMiddleware, unAuthMiddleware } = useAuthenticationMiddleware({
-  $socket,
-});
+const { authMiddleware, unAuthMiddleware } = useAuthenticationMiddleware();
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes: [
     {
       path: "/",

@@ -3,7 +3,7 @@ import { useUser } from "@/stores/user";
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 
-const useAuthenticationMiddleware = ({ $socket }) => {
+const useAuthenticationMiddleware = () => {
   const authMiddleware = async (to, from) => {
     let token = window.localStorage.getItem("token");
     let expiration = window.localStorage.getItem("expiration");
@@ -21,35 +21,11 @@ const useAuthenticationMiddleware = ({ $socket }) => {
       const userStore = useUser();
       await userStore.getMe();
 
-      // const { myRole } = storeToRefs(userStore);
-      // console.log(userStore.me.user);
-
       const { myRole, user } = storeToRefs(userStore);
-
-      // let role = userStore?.me?.user?.role;
 
       if (myRole.value) {
         window.localStorage.setItem("role", myRole.value);
       }
-
-      // console.log("$socket : ", $socket);
-
-      setInterval(() => {
-        $socket.emit("isOnline", {
-          isOnline: window.navigator.onLine,
-          _id: user.value._id,
-        });
-      }, 7000);
-
-      // console.log(role);
-
-      // if (role == "Member" && to.name == "task-add") {
-      //   // this.$router.push({ path: `/` });
-      //   return { path: `/tasks` };
-      // }
-
-      // console.log("to : ", to);
-      // console.log("from : ", from);
     }
   };
 

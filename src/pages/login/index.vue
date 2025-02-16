@@ -156,9 +156,7 @@ export default {
       }
     },
   },
-  mounted() {
-    console.log(this.$socket);
-  },
+  mounted() {},
 };
 </script>
 

@@ -151,36 +151,7 @@ export default {
           },
         });
 
-        let thiz = this;
-
         this.teamMembers = data?.data && [...data.data];
-
-        this.$socket.emit("isOnline", {
-          isOnline: window.navigator.onLine,
-          _id: this.user._id,
-        });
-
-        let user_ids = this.teamMembers.map(
-          (user) => user?.user?._id && user.user._id
-        );
-
-        this.$socket.emit("getOnlineUsers", { user_ids });
-
-        let onlineUsers = [];
-
-        this.$socket.on("onlineUsers", function (res) {
-          // console.log("id:", res);
-
-          for (let [index, member] of thiz.teamMembers.entries()) {
-            console.log(index);
-            console.log(member);
-            thiz.teamMembers[index].user = res[index];
-          }
-
-          return (onlineUsers = [...res]);
-        });
-
-        // console.log(onlineUsers);
       } catch (error) {
         console.error("Error : ", error);
       }

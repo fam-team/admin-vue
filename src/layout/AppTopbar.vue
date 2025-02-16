@@ -4,8 +4,6 @@ import { useLayout } from "@/layout/composables/layout";
 import { useRouter } from "vue-router";
 import { useUser } from "@/stores/user";
 import { storeToRefs } from "pinia";
-const { proxy } = getCurrentInstance();
-const $socket = proxy?.$socket;
 // import AppConfigurator from "./AppConfigurator.vue";
 const router = useRouter();
 
@@ -52,11 +50,7 @@ const onHandleUserMenu = ({ item }) => {
   }
 };
 
-onMounted(() => {
-  $socket.on("isOnline", (data) => {
-    console.log("isOnline from topbar : ", data);
-  });
-});
+onMounted(() => {});
 
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
 </script>
