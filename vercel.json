@@ -1,5 +1,6 @@
 {
   "devCommand": "vite",
   "buildCommand": "vite build",
+  "builds": [{ "src": "dist/**/*", "use": "@vercel/static" }],
   "routes": [{ "src": "/(.*)", "dest": "/index.html" }]
 }

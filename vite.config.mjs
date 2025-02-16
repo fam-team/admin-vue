@@ -4,7 +4,7 @@ import { PrimeVueResolver } from "@primevue/auto-import-resolver";
 import vue from "@vitejs/plugin-vue";
 import Components from "unplugin-vue-components/vite";
 import { defineConfig } from "vite";
-import vercel from "vite-plugin-vercel";
+// import vercel from "vite-plugin-vercel";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -14,6 +14,14 @@ export default defineConfig({
   server: {
     port: 3000,
     hmr: true, // Hot module replacement
+    proxy: {
+      "/api": {
+        target: "https://admin-node-git-master-fam-teams-projects.vercel.app/", // Replace with your backend URL
+        changeOrigin: true,
+        secure: false, // Set to true if your backend uses HTTPS
+        // rewrite: (path) => path.replace(/^\/api/, ""), // Remove /api prefix if needed
+      },
+    },
   },
   base: "./", // Ensures proper asset loading
   build: {
