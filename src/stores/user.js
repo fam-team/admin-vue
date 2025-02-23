@@ -40,7 +40,9 @@ export const useUser = defineStore("user-store", {
   actions: {
     async getMe() {
       try {
-        const apiBase = import.meta.env.VITE_BASE_API;
+        const apiBase =
+          import.meta.env.VITE_BASE_API ||
+          "https://admin-node-rho.vercel.app/api";
         let { data } = await axios({
           baseURL: apiBase,
           url: `/me`,
@@ -58,8 +60,10 @@ export const useUser = defineStore("user-store", {
     },
     async onSetPrimaryTeam() {
       try {
-        const apiBase = import.meta.env.VITE_BASE_API;
-        // const router = useRouter();
+        const apiBase =
+          import.meta.env.VITE_BASE_API ||
+          "https://admin-node-rho.vercel.app/api";
+
         let { data } = await axios({
           baseURL: apiBase,
           url: `/update-my-profile`,
@@ -73,7 +77,7 @@ export const useUser = defineStore("user-store", {
         });
         // router.replace();
         window.location.reload();
-        console.log("Data : ", data);
+        // console.log("Data : ", data);
       } catch (error) {
         console.error("Error : ", error);
       }
