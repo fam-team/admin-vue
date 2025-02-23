@@ -18,6 +18,7 @@ export default defineConfig({
   base: "/", // Ensures proper asset loading
   build: {
     outDir: "dist",
+    assetsDir: "assets",
   },
   plugins: [
     vue(),
