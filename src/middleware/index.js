@@ -9,7 +9,7 @@ const useAuthenticationMiddleware = () => {
     let expiration = window.localStorage.getItem("expiration");
     let now = new Date().getTime();
 
-    const $router = useRouter();
+    // const $router = useRouter();
 
     if (!token || token == null) {
       window.localStorage.clear();
@@ -43,7 +43,7 @@ const useAuthenticationMiddleware = () => {
         return { path: "/" };
       }
 
-      clearInterval();
+      // clearInterval();
     }
   };
 

@@ -13,7 +13,7 @@ const { superAdminRole } = useUserMiddleware();
 const { authMiddleware, unAuthMiddleware } = useAuthenticationMiddleware();
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory("https://admin-vue-inky.vercel.app/"),
   routes: [
     {
       path: "/",
