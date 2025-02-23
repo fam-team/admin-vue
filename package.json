@@ -6,8 +6,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "serve": "vite preview"
+    "build": "npm run generate-html && vite build",
+    "generate-html": "mkdir -p dist && cp index.html dist/",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.8.2",
