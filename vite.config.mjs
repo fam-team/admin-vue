@@ -15,7 +15,7 @@ export default defineConfig({
     port: 3000,
     hmr: true, // Hot module replacement
   },
-  base: "/", // Ensures proper asset loading
+  base: "./", // Ensures proper asset loading
   build: {
     outDir: "dist",
   },
