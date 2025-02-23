@@ -139,12 +139,12 @@ const router = createRouter({
         },
       ],
     },
-    {
-      path: "/login",
-      name: "login",
-      beforeEnter: unAuthMiddleware,
-      // component: () => import('@/views/pages/Landing.vue')
-    },
+    // {
+    //   path: "/login",
+    //   name: "login",
+    //   beforeEnter: unAuthMiddleware,
+    //   // component: () => import('@/views/pages/Landing.vue')
+    // },
     // {
     //   path: "/change-password",
     //   name: "change-password",
@@ -152,14 +152,15 @@ const router = createRouter({
     //   component: () => import("@/pages/change-password/index.vue"),
     // },
     {
-      path: "/pages/notfound",
-      name: "notfound",
-      // component: () => import('@/views/pages/NotFound.vue')
-    },
-    {
       path: "/login",
       name: "Login",
       component: () => import("@/pages/login/index.vue"),
+      beforeEnter: unAuthMiddleware,
+    },
+    {
+      path: "/pages/notfound",
+      name: "notfound",
+      // component: () => import('@/views/pages/NotFound.vue')
     },
     {
       path: "/auth/login",
