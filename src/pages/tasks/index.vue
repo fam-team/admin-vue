@@ -100,7 +100,7 @@
           tableStyle="min-width: 50rem"
           dataKey="_id"
           :rowHover="true"
-          :loading="loading.tasks"
+          :loading="loadings.tasks"
         >
           <template #empty>
             <div class="h-[4rem] flex justify-center items-center">
@@ -212,103 +212,98 @@
           </Column>
         </DataTable>
         <Paginator
+          v-if="allTasks.totalDocs"
           :rows="allTasks.limit"
           :totalRecords="allTasks.totalDocs"
           :totalPages="allTasks.totalPages"
-          @page="getPage($event)"
+          @page="onChangePage($event)"
         ></Paginator>
-
-        <Dialog
-          :visible="modals.task"
-          modal
-          :header="'Update My Task'"
-          :style="{ width: '40rem' }"
-          :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
-          :draggable="false"
-          :closable="false"
-        >
-          <v-form>
-            <div class="flex flex-col gap-4">
-              <div class="text-sm">Select one or more members to this team</div>
-
-              <IftaLabel>
-                <v-field
-                  name="Status"
-                  v-slot="{ value, handleChange, errors }"
-                  :rules="{ required: true }"
-                >
-                  <Select
-                    id="in_label"
-                    v-model="taskUpdate.status"
-                    :options="status"
-                    :optionLabel="'label'"
-                    :optionValue="'_id'"
-                    filter
-                    :maxSelectedLabels="3"
-                    :modelValue="value"
-                    @update:modelValue="handleChange"
-                    class="w-full"
-                  />
-                  <label for="in_label">Task Status</label>
-                  <v-message
-                    name="Status"
-                    as="span"
-                    class="text-sm text-red-600"
-                    >{{ errors[0] }}</v-message
-                  >
-                </v-field>
-              </IftaLabel>
-
-              <IftaLabel>
-                <v-field
-                  name="Status"
-                  v-slot="{ value, handleChange, errors }"
-                  :rules="{ required: true }"
-                >
-                  <Select
-                    id="in_label"
-                    v-model="taskUpdate.status"
-                    :options="status"
-                    :optionLabel="'label'"
-                    :optionValue="'_id'"
-                    filter
-                    :maxSelectedLabels="3"
-                    :modelValue="value"
-                    @update:modelValue="handleChange"
-                    class="w-full"
-                  />
-                  <label for="in_label">Online Test Status</label>
-                  <v-message
-                    name="Status"
-                    as="span"
-                    class="text-sm text-red-600"
-                    >{{ errors[0] }}</v-message
-                  >
-                </v-field>
-              </IftaLabel>
-            </div>
-          </v-form>
-
-          <template #footer>
-            <div class="flex gap-6">
-              <Button
-                label="Close"
-                rounded
-                severity="secondary"
-                :class="'!text-sm !px-8'"
-                @click="modals.status = !modals.status"
-              />
-              <Button
-                label="Confirm assign"
-                :class="'!text-sm !px-8'"
-                @click="operationStore.onAddStatus()"
-                rounded
-              />
-            </div>
-          </template>
-        </Dialog>
       </div>
     </div>
+
+    <Dialog
+      :visible="modals.task"
+      modal
+      :header="'Update My Task'"
+      :style="{ width: '40rem' }"
+      :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+      :draggable="false"
+      :closable="false"
+    >
+      <v-form>
+        <div class="flex flex-col gap-4">
+          <div class="text-sm">Select one or more members to this team</div>
+
+          <IftaLabel>
+            <v-field
+              name="Status"
+              v-slot="{ value, handleChange, errors }"
+              :rules="{ required: true }"
+            >
+              <Select
+                id="in_label"
+                v-model="taskUpdate.status"
+                :options="status"
+                :optionLabel="'label'"
+                :optionValue="'_id'"
+                filter
+                :maxSelectedLabels="3"
+                :modelValue="value"
+                @update:modelValue="handleChange"
+                class="w-full"
+              />
+              <label for="in_label">Task Status</label>
+              <v-message name="Status" as="span" class="text-sm text-red-600">{{
+                errors[0]
+              }}</v-message>
+            </v-field>
+          </IftaLabel>
+
+          <IftaLabel>
+            <v-field
+              name="Status"
+              v-slot="{ value, handleChange, errors }"
+              :rules="{ required: true }"
+            >
+              <Select
+                id="in_label"
+                v-model="taskUpdate.status"
+                :options="status"
+                :optionLabel="'label'"
+                :optionValue="'_id'"
+                filter
+                :maxSelectedLabels="3"
+                :modelValue="value"
+                @update:modelValue="handleChange"
+                class="w-full"
+              />
+              <label for="in_label">Online Test Status</label>
+              <v-message name="Status" as="span" class="text-sm text-red-600">{{
+                errors[0]
+              }}</v-message>
+            </v-field>
+          </IftaLabel>
+        </div>
+      </v-form>
+
+      <template #footer>
+        <div class="flex gap-6">
+          <Button
+            label="Close"
+            rounded
+            severity="secondary"
+            :class="'!text-sm !px-8'"
+            @click="modals.status = !modals.status"
+          />
+          <Button
+            label="Confirm assign"
+            :class="'!text-sm !px-8'"
+            @click="operationStore.onAddStatus()"
+            rounded
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -316,6 +311,7 @@
 import { useUser } from "@/stores/user.js";
 import { storeToRefs } from "pinia";
 import moment from "moment";
+
 export default {
   setup() {
     let userStore = useUser();
@@ -369,7 +365,7 @@ export default {
       selectedRowId: null,
       status: [],
       evaluatededs: [],
-      loading: {
+      loadings: {
         tasks: false,
         status: false,
         evaluatededs: false,
@@ -385,6 +381,9 @@ export default {
       },
       taskUpdate: {
         status: null,
+      },
+      filterData: {
+        page: 1,
       },
     };
   },
@@ -425,8 +424,12 @@ export default {
       return date ? moment(date).format("ddd, MMMM D, YYYY") : "-";
     },
     async onGetTasks() {
-      this.loading.tasks = true;
+      if (this.filterData.page == 1) {
+        this.loadings.tasks = true;
+      }
+
       let params = Object.create({});
+      params["page"] = this.filterData.page;
 
       if (this.task.team) {
         params["team"] = this.task.team;
@@ -453,7 +456,7 @@ export default {
       } catch (error) {
         console.error("Error : ", error);
       } finally {
-        this.loading.tasks = false;
+        this.loadings.tasks = false;
       }
     },
     toggleActions(event, id) {
@@ -511,6 +514,14 @@ export default {
       } catch (error) {
         console.error("Error : ", error);
       }
+    },
+    async onChangePage({ page }) {
+      let thiz = this;
+      this.loadings.tasks = true;
+      this.filterData.page = page += 1;
+      setTimeout(async () => {
+        await thiz.onGetTasks();
+      }, 1000);
     },
   },
   async created() {

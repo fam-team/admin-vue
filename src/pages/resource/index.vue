@@ -78,10 +78,11 @@
         </Column>
       </DataTable>
       <Paginator
+        v-if="allResources.totalDocs"
         :rows="allResources.limit"
         :totalRecords="allResources.totalDocs"
         :totalPages="allResources.totalPages"
-        @page="getPage($event)"
+        @page="onChangePage($event)"
       ></Paginator>
     </div>
   </div>
@@ -90,6 +91,7 @@
 <script>
 import { storeToRefs } from "pinia";
 import { useUser } from "@/stores/user";
+// import debounce from "debounce";
 export default {
   setup() {
     let userStore = useUser();
@@ -141,11 +143,24 @@ export default {
         },
       ],
       selectedRowId: null,
+      filterData: {
+        page: 1,
+      },
+      loadings: {
+        resources: false,
+      },
     };
   },
   methods: {
     async onGetResources() {
       try {
+        if (this.filterData.page == 1) {
+          this.loadings.resources = true;
+        }
+
+        const params = Object.create({});
+        params["page"] = this.filterData.page;
+
         let { data } = await this.$axios({
           url: `/resources`,
           method: "GET",
@@ -154,11 +169,14 @@ export default {
           },
           params: {
             canPaginate: true,
+            ...params,
           },
         });
         this.allResources = data?.data && { ...data.data };
       } catch (error) {
         console.error("Error : ", error);
+      } finally {
+        this.loadings.resources = false;
       }
     },
     toggleActions(event, id) {
@@ -167,6 +185,16 @@ export default {
       setTimeout(() => {
         this.$refs.actionMenu.hide(event);
       }, 3000);
+    },
+    async onChangePage({ page }) {
+      let thiz = this;
+      this.loadings.resources = true;
+      this.filterData.page = page += 1;
+      // const changePage = debounce(this.onGetResources, 1000);
+      // await changePage();
+      setTimeout(async () => {
+        await thiz.onGetResources();
+      }, 1000);
     },
   },
   async created() {

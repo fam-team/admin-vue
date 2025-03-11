@@ -15,6 +15,7 @@
         :value="allTeams?.docs && [...allTeams.docs]"
         tableStyle="min-width: 50rem"
         :rowHover="true"
+        :loading="loadings.teams"
       >
         <template #empty>
           <div class="h-[4rem] flex justify-center items-center">
@@ -58,11 +59,13 @@
           </template>
         </Column>
       </DataTable>
+
       <Paginator
+        v-if="allTeams.totalDocs"
         :rows="allTeams.limit"
         :totalRecords="allTeams.totalDocs"
         :totalPages="allTeams.totalPages"
-        @page="getPage($event)"
+        @page="onChangePage($event)"
       ></Paginator>
     </div>
   </div>
@@ -71,6 +74,7 @@
 <script>
 import { storeToRefs } from "pinia";
 import { useUser } from "@/stores/user";
+// import debounce from "debounce";
 export default {
   setup() {
     let userStore = useUser();
@@ -122,10 +126,23 @@ export default {
         },
       ],
       selectedRowId: null,
+      loadings: {
+        teams: false,
+      },
+      filterData: {
+        page: 1,
+      },
     };
   },
   methods: {
     async onGetTeams() {
+      if (this.filterData.page == 1) {
+        this.loadings.teams = true;
+      }
+
+      let params = Object.create({});
+      params["page"] = this.filterData.page;
+
       try {
         let { data } = await this.$axios({
           url: `/teams`,
@@ -133,10 +150,13 @@ export default {
           headers: {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
+          params,
         });
         this.allTeams = data?.data && { ...data.data };
       } catch (error) {
         console.error("Error : ", error);
+      } finally {
+        this.loadings.teams = false;
       }
     },
     toggleActions(event, id) {
@@ -145,6 +165,14 @@ export default {
       setTimeout(() => {
         this.$refs.actionMenu.hide(event);
       }, 3000);
+    },
+    async onChangePage({ page }) {
+      let thiz = this;
+      this.loadings.teams = true;
+      this.filterData.page = page += 1;
+      setTimeout(async () => {
+        await thiz.onGetTeams();
+      }, 1000);
     },
   },
   async created() {

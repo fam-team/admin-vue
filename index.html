@@ -6,21 +6,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Famteam - Admin</title>
 
-    <!-- <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap"
-      rel="stylesheet"
-    /> -->
     <link
       href="https://fonts.cdnfonts.com/css/lato"
       rel="stylesheet"
       crossorigin
     />
+
+    <style>
+      /* Basic loading screen styles */
+      #app-loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .spinner {
+        width: 70px;
+        height: 70px;
+        border: 10px solid rgba(0, 0, 0, 0.1);
+        border-top-color: #059669;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1rem;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+
     <script type="module" crossorigin src="/src/main.js"></script>
   </head>
 
   <body>
+    <!-- Loading screen -->
+    <div id="app-loading">
+      <div class="spinner"></div>
+      <div>Loading...</div>
+    </div>
+
+    <!-- Vue app mount point -->
     <div id="app"></div>
   </body>
 </html>

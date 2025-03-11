@@ -64,7 +64,7 @@
         :rows="allUsers.limit"
         :totalRecords="allUsers.totalDocs"
         :totalPages="allUsers.totalPages"
-        @page="getPage($event)"
+        @page="onChangePage($event)"
       ></Paginator>
     </div>
   </div>
@@ -73,6 +73,7 @@
 <script>
 import { storeToRefs } from "pinia";
 import { useUser } from "@/stores/user";
+// import debounce from "debounce";
 export default {
   setup() {
     let userStore = useUser();
@@ -127,11 +128,20 @@ export default {
       loadings: {
         users: false,
       },
+      filterData: {
+        page: 1,
+      },
     };
   },
   methods: {
     async onGetAllUsers() {
-      this.loadings.users = true;
+      if (this.filterData.page == 1) {
+        this.loadings.users = true;
+      }
+
+      let params = Object.create({});
+      params["page"] = this.filterData.page;
+
       try {
         let { data } = await this.$axios({
           url: `/users`,
@@ -139,6 +149,7 @@ export default {
           headers: {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
+          params,
         });
         this.allUsers = data?.data && { ...data.data };
       } catch (error) {
@@ -153,6 +164,14 @@ export default {
       setTimeout(() => {
         this.$refs.actionMenu.hide(event);
       }, 3000);
+    },
+    async onChangePage({ page }) {
+      let thiz = this;
+      this.loadings.users = true;
+      this.filterData.page = page += 1;
+      setTimeout(async () => {
+        await thiz.onGetAllUsers();
+      }, 1000);
     },
   },
   async created() {

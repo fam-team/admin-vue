@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-const socketURL = `${import.meta.env.VITE_SOCKET_URL}`;
+const socketURL = "https://admin-node-rho.vercel.app/";
 
 export default {
   install: (app, options) => {
@@ -8,7 +8,8 @@ export default {
       cors: {
         origin: "*",
       },
-      transports: ["websocket"],
+      transports: ["polling"],
+      withCredentials: true,
     });
     return (app.config.globalProperties.$socket = socketInstance);
   },

@@ -86,24 +86,6 @@
 </template>
 
 <script>
-// import { useAuth } from '@/stores/auth.js';
-// import { storeToRefs } from 'pinia';
-// import { getCurrentInstance, onMounted, ref } from 'vue';
-// import { useRouter } from 'vue-router';
-// const image_url = ref('/images/login-hero.png');
-// const authStore = useAuth();
-// const { schema, login } = storeToRefs(authStore);
-// const { proxy } = getCurrentInstance();
-// const globalProperty = proxy?.$axios;
-// const router = useRouter();
-
-// // const axios = inject('axios');
-
-// onMounted(() => {
-//     console.log(globalProperty);
-//     authStore.onInit({ router });
-// });
-// TODO import "vidstack/bundle";
 import { ref } from "vue";
 export default {
   setup() {

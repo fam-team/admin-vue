@@ -61,7 +61,7 @@
         :rows="allTechnologies.limit"
         :totalRecords="allTechnologies.totalDocs"
         :totalPages="allTechnologies.totalPages"
-        @page="getPage($event)"
+        @page="onChangePage($event)"
       ></Paginator>
     </div>
   </div>
@@ -70,6 +70,7 @@
 <script>
 import { storeToRefs } from "pinia";
 import { useUser } from "@/stores/user";
+// import debounce from "debounce";
 export default {
   setup() {
     let userStore = useUser();
@@ -123,10 +124,23 @@ export default {
         },
       ],
       selectedRowId: null,
+      loadings: {
+        technologies: false,
+      },
+      filterData: {
+        page: 1,
+      },
     };
   },
   methods: {
     async onGetTechnologies() {
+      if (this.filterData.page == 1) {
+        this.loadings.technologies = true;
+      }
+
+      let params = Object.create({});
+      params["page"] = this.filterData.page;
+
       try {
         let { data } = await this.$axios({
           url: `/technologies`,
@@ -134,11 +148,13 @@ export default {
           headers: {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
-          params: { canPaginate: true },
+          params: { canPaginate: true, ...params },
         });
         this.allTechnologies = data?.data && { ...data.data };
       } catch (error) {
         console.error("Error : ", error);
+      } finally {
+        this.loadings.technologies = false;
       }
     },
     toggleActions(event, id) {
@@ -147,6 +163,14 @@ export default {
       setTimeout(() => {
         this.$refs.actionMenu.hide(event);
       }, 3000);
+    },
+    async onChangePage({ page }) {
+      let thiz = this;
+      this.loadings.technologies = true;
+      this.filterData.page = page += 1;
+      setTimeout(async () => {
+        await thiz.onGetTechnologies();
+      }, 1000);
     },
   },
   async created() {

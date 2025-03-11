@@ -46,3 +46,10 @@ app.use(flatPickr);
 app.use(swiper);
 app.use(apexChart);
 app.mount("#app");
+
+document.addEventListener("DOMContentLoaded", () => {
+  const loader = document.getElementById("app-loading");
+  if (loader) {
+    loader.style.display = "none"; // Hide the loading screen
+  }
+});
