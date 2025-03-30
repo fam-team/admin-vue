@@ -29,11 +29,12 @@
               class="w-full"
               :modelValue="value"
               @update:modelValue="handleChange"
+              :disabled="myRole == 'Member'"
             />
             <label for="in_label">Team</label>
           </FloatLabel>
         </div>
-        <div class="">
+        <div class="" v-if="myRole != 'Member'">
           <FloatLabel class="w-full" variant="in">
             <Select
               id="in_label"
@@ -104,7 +105,7 @@
         >
           <template #empty>
             <div class="h-[4rem] flex justify-center items-center">
-              No admins found.
+              No tasks found.
             </div>
           </template>
 
@@ -140,8 +141,8 @@
             <template #body="slotProps">
               <div>
                 {{
-                  slotProps?.data?.createdDate
-                    ? onFormatDate(slotProps.data.createdDate)
+                  slotProps?.data?.completedDate
+                    ? onFormatDate(slotProps.data.completedDate)
                     : `-`
                 }}
               </div>
@@ -181,10 +182,11 @@
           <Column header="Actions" class="w-1">
             <template #body="slotProps">
               <template v-if="myRole == 'Member'">
+                <!-- @click="modals.task = !modals.task" -->
                 <Button
                   type="button"
                   icon="pi pi-fw pi-pencil"
-                  @click="modals.task = true"
+                  @click="onShowTaskModal(slotProps.data)"
                   size="small"
                   severity="secondary"
                   text
@@ -230,7 +232,7 @@
       :draggable="false"
       :closable="false"
     >
-      <v-form>
+      <v-form @submit="onUpdateTaskStatus">
         <div class="flex flex-col gap-4">
           <div class="text-sm">Select one or more members to this team</div>
 
@@ -261,13 +263,13 @@
 
           <IftaLabel>
             <v-field
-              name="Status"
+              name="Online Status"
               v-slot="{ value, handleChange, errors }"
               :rules="{ required: true }"
             >
               <Select
                 id="in_label"
-                v-model="taskUpdate.status"
+                v-model="taskUpdate.onlineTestStatus"
                 :options="status"
                 :optionLabel="'label'"
                 :optionValue="'_id'"
@@ -278,11 +280,21 @@
                 class="w-full"
               />
               <label for="in_label">Online Test Status</label>
-              <v-message name="Status" as="span" class="text-sm text-red-600">{{
-                errors[0]
-              }}</v-message>
+              <v-message
+                name="Online Status"
+                as="span"
+                class="text-sm text-red-600"
+                >{{ errors[0] }}</v-message
+              >
             </v-field>
           </IftaLabel>
+
+          <Button
+            label="Submit"
+            type="submit"
+            :class="'!hidden'"
+            ref="taskUpdateBtn"
+          />
         </div>
       </v-form>
 
@@ -293,12 +305,13 @@
             rounded
             severity="secondary"
             :class="'!text-sm !px-8'"
-            @click="modals.status = !modals.status"
+            @click="modals.task = !modals.task"
           />
           <Button
             label="Confirm assign"
             :class="'!text-sm !px-8'"
-            @click="operationStore.onAddStatus()"
+            @click="$refs.taskUpdateBtn.$el.click()"
+            :loading="loadings.taskUpdate"
             rounded
           />
         </div>
@@ -315,8 +328,8 @@ import moment from "moment";
 export default {
   setup() {
     let userStore = useUser();
-    let { myTeams, myRole } = storeToRefs(userStore);
-    return { myTeams, myRole, userStore };
+    let { myTeams, myRole, user, primaryTeam } = storeToRefs(userStore);
+    return { myTeams, myRole, primaryTeam, user, userStore };
   },
   data() {
     return {
@@ -369,6 +382,7 @@ export default {
         tasks: false,
         status: false,
         evaluatededs: false,
+        taskUpdate: false,
       },
       task: {
         team: null,
@@ -381,10 +395,12 @@ export default {
       },
       taskUpdate: {
         status: null,
+        onlineTestStatus: null,
       },
       filterData: {
         page: 1,
       },
+      selectedTask: null,
     };
   },
   watch: {
@@ -394,7 +410,7 @@ export default {
           let teamId = this.myTeams.find((item) => item.team._id == newValue);
 
           if (teamId?.team?._id) {
-            this.task.user = null;
+            // this.task.user = null;
             await this.onGetTeamMembers({ id: teamId.team._id });
           }
         }
@@ -418,10 +434,28 @@ export default {
       },
       deep: true,
     },
+    "modals.task": {
+      handler(newValue) {
+        if (!newValue) {
+          // console.log(newValue);
+          this.selectedTask = null;
+          this.taskUpdate.status = null;
+          this.taskUpdate.onlineTestStatus = null;
+        }
+      },
+      deep: true,
+    },
   },
   methods: {
     onFormatDate(date) {
       return date ? moment(date).format("ddd, MMMM D, YYYY") : "-";
+    },
+    onClickTaskUpdateBtn() {
+      console.log(this.$refs.taskUpdateBtn.$el.click());
+    },
+    onShowTaskModal(task) {
+      this.modals.task = !this.modals.task;
+      this.selectedTask = task;
     },
     async onGetTasks() {
       if (this.filterData.page == 1) {
@@ -523,9 +557,41 @@ export default {
         await thiz.onGetTasks();
       }, 1000);
     },
+    async onUpdateTaskStatus() {
+      this.loadings.taskUpdate = true;
+      try {
+        let { data } = await this.$axios({
+          url: `/user-task-update/${this.selectedTask._id}`,
+          method: "PATCH",
+          headers: {
+            Authorization: "Bearer " + window.localStorage.getItem("token"),
+          },
+          data: {
+            ...this.taskUpdate,
+            team: this.task.team,
+          },
+        });
+        await this.onGetTasks();
+      } catch (error) {
+        this.$toast.add({
+          severity: "error",
+          summary: error.response?.data?.title,
+          detail: error?.response?.data?.description,
+          life: 2000,
+        });
+        console.error(`Error : ${error}`);
+      } finally {
+        this.modals.task = !this.modals.task;
+        this.loadings.taskUpdate = false;
+      }
+    },
   },
   async created() {
     await this.onGetAllStatus();
+  },
+  mounted() {
+    this.task.user = this.user?._id && this.user._id;
+    this.task.team = this.primaryTeam?._id && this.primaryTeam._id;
   },
 };
 </script>
