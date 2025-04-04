@@ -265,7 +265,7 @@
             <v-field
               name="Online Status"
               v-slot="{ value, handleChange, errors }"
-              :rules="{ required: true }"
+              :rules="{ required: false }"
             >
               <Select
                 id="in_label"
