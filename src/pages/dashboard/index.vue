@@ -17,6 +17,7 @@ export default {
   },
   data() {
     return {
+      showDashboard: false,
       tasksCount: {},
       filter: {
         task: {
@@ -28,7 +29,22 @@ export default {
       },
       recentTasks: [],
       teamCharts: {},
-      teamChart: {},
+      teamChart: {
+        options: {
+          chart: {
+            type: 'bar',
+          },
+          xaxis: {
+            categories: ['Category 1', 'Category 2', 'Category 3'],
+          },
+        },
+        series: [
+          {
+            name: 'Series 1',
+            data: [30, 40, 50],
+          },
+        ],
+      },
       teamMembers: [],
     };
   },
@@ -99,6 +115,9 @@ export default {
     },
   },
   methods: {
+    toggleDashboard() {
+      this.showDashboard = !this.showDashboard;
+    },
     async onGetTasksCount() {
       try {
         let { data } = await this.$axios({
@@ -178,7 +197,7 @@ export default {
           </div>
         </div>
         <div class="w-2/3 flex flex-col h-full justify-between">
-          <div class="text-sm">Total Tasks</div>
+          <div class="text-sm">Your Total Tasks</div>
           <div class="text-5xl font-bold" id="totalTasks"></div>
         </div>
       </div>
@@ -191,7 +210,7 @@ export default {
           </div>
         </div>
         <div class="w-2/3 flex flex-col h-full justify-between">
-          <div class="text-sm">Completed Tasks</div>
+          <div class="text-sm">Your Completed Tasks</div>
           <div class="text-5xl font-bold" id="completedTasks"></div>
         </div>
       </div>
@@ -204,7 +223,7 @@ export default {
           </div>
         </div>
         <div class="w-2/3 flex flex-col h-full justify-between">
-          <div class="text-sm">Pending Tasks</div>
+          <div class="text-sm">Your Pending Tasks</div>
           <div class="text-5xl font-bold" id="pendingTasks"></div>
         </div>
       </div>
@@ -212,7 +231,7 @@ export default {
 
     <div class="flex gap-6 mb-8" v-if="primaryTeam">
       <div class="card p-6 mb-0 shadow-md rounded-2xl w-3/5">
-        <div class="text-xl font-bold text-center mb-4">Recent Tasks</div>
+        <div class="text-xl font-bold text-center mb-4">Your Recent Tasks</div>
 
         <!-- <Divider /> -->
 
@@ -288,11 +307,84 @@ export default {
         ></apexchart>
       </div>
     </div>
+    <div>
+    <!-- Toggle Button -->
+    <button
+      class="bg-blue-500 text-white px-4 py-2 rounded mb-4"
+      @click="toggleDashboard"
+    >
+      {{ showDashboard ? 'Hide Team Member Task' : 'Show Team Member Task' }}
+    </button>
 
-    <div class="grid grid-cols-2 gap-4">
-      <div class="card p-6 mb-0 shadow-md rounded-xl"></div>
-      <div class="card p-6 mb-0 shadow-md rounded-xl"></div>
-    </div>
+    <!-- Dashboard -->
+    <div  v-if="showDashboard" class="card p-6 mb-0 shadow-md rounded-2xl w-3/5">
+        <div class="text-xl font-bold text-center mb-4">Team Member Task</div>
+
+        <!-- <Divider /> -->
+
+        <div class="text-primary text-xl font-bold mb-6">
+          {{ primaryTeam.name }}
+        </div>
+
+        <!-- tableStyle=" overflow-x: hidden !important" -->
+        <DataTable
+          :value="recentTasks.length && [...recentTasks]"
+          dataKey="_id"
+          :rowHover="true"
+        >
+          <!-- :loading="loading.tasks" -->
+          <template #empty>
+            <div class="h-[4rem] flex justify-center items-center">
+              No tasks found.
+            </div>
+          </template>
+
+          <Column field="name" header="Task Name"></Column>
+
+          <Column header="Created Date">
+            <template #body="slotProps">
+              <div>
+                {{
+                  slotProps?.data?.createdDate
+                    ? onFormatDate(slotProps.data.createdDate)
+                    : `-`
+                }}
+              </div>
+            </template>
+          </Column>
+
+          <Column header="Status">
+            <template #body="slotProps">
+              <Badge
+                v-if="slotProps?.data?.status"
+                :value="slotProps.data.status.label"
+                :severity="
+                  slotProps?.data?.status?.label == 'Pending'
+                    ? 'danger'
+                    : 'success'
+                "
+              ></Badge>
+            </template>
+          </Column>
+
+          <Column header="Evaluated">
+            <template #body="slotProps">
+              <Badge
+                v-if="slotProps?.data?.evaluated"
+                :value="slotProps.data.evaluated.type"
+                :severity="
+                  slotProps?.data?.evaluated?.type == 'Needs Work'
+                    ? 'danger'
+                    : slotProps?.data?.evaluated?.type == 'Improve Next'
+                    ? 'warn'
+                    : 'success'
+                "
+              ></Badge>
+            </template>
+          </Column>
+        </DataTable>
+      </div>
+  </div>
 
     <Dialog
       :visible="modals.task"
@@ -326,4 +418,8 @@ export default {
   </div>
 </template>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+button {
+  cursor: pointer;
+}
+</style>
