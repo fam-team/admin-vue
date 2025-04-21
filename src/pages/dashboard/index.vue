@@ -28,6 +28,7 @@ export default {
         team: false,
       },
       recentTasks: [],
+      teamLatestTasks: [],
       teamCharts: {},
       teamChart: {
         options: {
@@ -88,6 +89,7 @@ export default {
       async handler(newValue) {
         if (newValue) {
           await this.onGetRecentTasks({ _id: newValue });
+          await this.onGetTeamLatestTasks({ _id: newValue });
         }
       },
       immediate: true,
@@ -142,6 +144,20 @@ export default {
           },
         });
         this.recentTasks = data?.data && [...data.data];
+      } catch (error) {
+        console.error("Error : ", error);
+      }
+    },
+    async onGetTeamLatestTasks({ _id }) {
+      try {
+        let { data } = await this.$axios({
+          url: `/team-latest-tasks/${_id}`,
+          method: "GET",
+          headers: {
+            Authorization: "Bearer " + window.localStorage.getItem("token"),
+          },
+        });
+        this.teamLatestTasks = data?.data && [...data.data];
       } catch (error) {
         console.error("Error : ", error);
       }
@@ -317,7 +333,7 @@ export default {
     </button>
 
     <!-- Dashboard -->
-    <div  v-if="showDashboard" class="card p-6 mb-0 shadow-md rounded-2xl w-3/5">
+    <div  v-if="showDashboard" class="card p-6 mb-0 shadow-md rounded-2xl w-5/5">
         <div class="text-xl font-bold text-center mb-4">Team Member Task</div>
 
         <!-- <Divider /> -->
@@ -328,7 +344,7 @@ export default {
 
         <!-- tableStyle=" overflow-x: hidden !important" -->
         <DataTable
-          :value="recentTasks.length && [...recentTasks]"
+          :value="teamLatestTasks.length && [...teamLatestTasks]"
           dataKey="_id"
           :rowHover="true"
         >
@@ -338,50 +354,8 @@ export default {
               No tasks found.
             </div>
           </template>
-
-          <Column field="name" header="Task Name"></Column>
-
-          <Column header="Created Date">
-            <template #body="slotProps">
-              <div>
-                {{
-                  slotProps?.data?.createdDate
-                    ? onFormatDate(slotProps.data.createdDate)
-                    : `-`
-                }}
-              </div>
-            </template>
-          </Column>
-
-          <Column header="Status">
-            <template #body="slotProps">
-              <Badge
-                v-if="slotProps?.data?.status"
-                :value="slotProps.data.status.label"
-                :severity="
-                  slotProps?.data?.status?.label == 'Pending'
-                    ? 'danger'
-                    : 'success'
-                "
-              ></Badge>
-            </template>
-          </Column>
-
-          <Column header="Evaluated">
-            <template #body="slotProps">
-              <Badge
-                v-if="slotProps?.data?.evaluated"
-                :value="slotProps.data.evaluated.type"
-                :severity="
-                  slotProps?.data?.evaluated?.type == 'Needs Work'
-                    ? 'danger'
-                    : slotProps?.data?.evaluated?.type == 'Improve Next'
-                    ? 'warn'
-                    : 'success'
-                "
-              ></Badge>
-            </template>
-          </Column>
+          <Column field="user.fullname" header="Name"></Column>
+          <Column field="name" header="Latest Completed Task"></Column>
         </DataTable>
       </div>
   </div>
