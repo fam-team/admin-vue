@@ -289,7 +289,7 @@ export default {
         description: null,
         createdDate: null,
         status: null,
-        completedDate: new Date(),
+        completedDate: null,
         onlineTestStatus: null,
         onlineCompletedDate: null,
         onlineTestResult: 0,

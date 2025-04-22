@@ -396,6 +396,7 @@ export default {
       taskUpdate: {
         status: null,
         onlineTestStatus: null,
+
       },
       filterData: {
         page: 1,
@@ -559,6 +560,7 @@ export default {
     },
     async onUpdateTaskStatus() {
       this.loadings.taskUpdate = true;
+      this.task.completedDate = new Date();
       try {
         let { data } = await this.$axios({
           url: `/user-task-update/${this.selectedTask._id}`,
