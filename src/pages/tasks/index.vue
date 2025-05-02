@@ -149,7 +149,7 @@
             </template>
           </Column>
 
-          <Column header="Online Test">
+          <!-- <Column header="Online Test">
             <template #body="slotProps">
               <Badge
                 v-if="slotProps?.data?.onlineTestStatus"
@@ -161,9 +161,9 @@
                 "
               ></Badge>
             </template>
-          </Column>
+          </Column> -->
 
-          <Column header="Evaluated">
+          <Column header="Evaluation Status">
             <template #body="slotProps">
               <Badge
                 v-if="slotProps?.data?.evaluated"
@@ -173,6 +173,8 @@
                     ? 'danger'
                     : slotProps?.data?.evaluated?.type == 'Improve Next'
                     ? 'warn'
+                    : slotProps?.data?.evaluated?.type == 'Not Yet Started'
+                    ? 'info'
                     : 'success'
                 "
               ></Badge>
@@ -260,7 +262,7 @@
               }}</v-message>
             </v-field>
           </IftaLabel>
-
+<!-- 
           <IftaLabel>
             <v-field
               name="Online Status"
@@ -287,7 +289,7 @@
                 >{{ errors[0] }}</v-message
               >
             </v-field>
-          </IftaLabel>
+          </IftaLabel> -->
 
           <Button
             label="Submit"

@@ -296,7 +296,7 @@ export default {
             </template>
           </Column>
 
-          <Column header="Evaluated">
+          <Column header="Evaluation Status">
             <template #body="slotProps">
               <Badge
                 v-if="slotProps?.data?.evaluated"
@@ -306,6 +306,8 @@ export default {
                     ? 'danger'
                     : slotProps?.data?.evaluated?.type == 'Improve Next'
                     ? 'warn'
+                    : slotProps?.data?.evaluated?.type == 'Not Yet Started'
+                    ? 'info'
                     : 'success'
                 "
               ></Badge>
