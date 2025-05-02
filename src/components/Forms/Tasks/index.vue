@@ -137,7 +137,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 mt-10" v-if="teamMembers">
+          <div class="grid grid-cols-2 gap-2 mt-10" v-if="formType === 'add' && teamMembers.length">
             <div
               class="!p-6 !flex shadow-lg rounded-xl items-center justify-between"
               v-for="member in teamMembers"
@@ -154,7 +154,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <!-- <div class="card">
           <div class="font-bold text-primary">Online Test Info</div>
 
           <Divider :class="'!mb-8'" />
@@ -199,7 +199,7 @@
               />
             </div>
           </div>
-        </div>
+        </div> -->
 
         <div class="card">
           <div class="mb-10">
