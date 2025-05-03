@@ -3,6 +3,8 @@ import { ref } from "vue";
 
 import AppMenuItem from "./AppMenuItem.vue";
 
+const role = window.localStorage.getItem("role");
+
 const model = ref([
   {
     // label: 'Home',
@@ -18,18 +20,18 @@ const model = ref([
       { label: "Resource", icon: "pi pi-fw pi-file-word", to: "/resources" },
     ],
   },
-  {
-    // label: "Technologies",
-    // icon: "pi pi-fw pi-microchip-ai",
-    // to: "/technologies",
-    items: [
-      {
-        label: "Technologies",
-        icon: "pi pi-fw pi-microchip-ai",
-        to: "/technologies",
-      },
-    ],
-  },
+  // {
+  //   // label: "Technologies",
+  //   // icon: "pi pi-fw pi-microchip-ai",
+  //   // to: "/technologies",
+  //   items: [
+  //     {
+  //       label: "Technologies",
+  //       icon: "pi pi-fw pi-microchip-ai",
+  //       to: "/technologies",
+  //     },
+  //   ],
+  // },
   // {
   //     label: 'UI Components',
   //     items: [
@@ -56,7 +58,9 @@ const model = ref([
   //         { label: 'Input', icon: 'pi pi-fw pi-check-square', to: '/uikit/input' }
   //     ]
   // },
-  {
+  ...(role === "Super Admin"
+            ? [
+            {
     // label: 'Settings',
     icon: "pi pi-fw pi-briefcase",
     to: "/pages",
@@ -84,6 +88,9 @@ const model = ref([
       },
     ],
   },
+              ]
+            : []), 
+
   {
     // label: 'Settings',
     icon: "pi pi-fw pi-cog",
@@ -97,11 +104,15 @@ const model = ref([
             icon: "pi pi-fw pi-user-edit",
             to: "/profile",
           },
-          {
-            label: "Operations",
-            icon: "pi pi-fw pi-sitemap",
-            to: "/operations",
-          },
+          ...(role === "Super Admin"
+            ? [
+                {
+                  label: "Operations",
+                  icon: "pi pi-fw pi-sitemap",
+                  to: "/operations",
+                },
+              ]
+            : []),
           // {
           //     label: 'Technologies',
           //     icon: 'pi pi-fw pi-microchip-ai',

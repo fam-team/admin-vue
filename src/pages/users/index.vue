@@ -27,7 +27,7 @@
         <Column field="fullname" header="Name"></Column>
 
         <Column field="role" header="Role"></Column>
-        <Column header="Phone Number">
+        <!-- <Column header="Phone Number"> 
           <template #body="slotProps">
             <div>
               {{
@@ -37,7 +37,7 @@
               }}
             </div>
           </template>
-        </Column>
+        </Column> -->
 
         <Column header="Actions" class="w-1" v-if="myRole != 'Member'">
           <template #body="slotProps">

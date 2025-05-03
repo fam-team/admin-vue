@@ -226,7 +226,7 @@
 
               <div class="">
                 <DatePicker
-                  v-model="task.onlineCompletedDate"
+                  v-model="task.evaluationCompletedDate"
                   placeholder="Completed Date"
                   class="!w-full"
                   :inputClass="'!w-full !py-4'"
@@ -275,8 +275,8 @@ export default {
     return {
       schema: {
         Name: "required",
-        "Online Test Result": "required",
-        "Online Test Status": "required",
+       // "Online Test Result": "required",
+       // "Online Test Status": "required",
         Evaluated: "required",
         Team: "required",
         Status: "required",
@@ -290,11 +290,8 @@ export default {
         createdDate: null,
         status: null,
         completedDate: null,
-        onlineTestStatus: null,
-        onlineCompletedDate: null,
-        onlineTestResult: 0,
         evaluated: this.task?.evaluated?._id || '681471f0354a5ea38cc89cee',
-        evaluationCompletedDate: new Date(),
+        evaluationCompletedDate: null,
         users: [],
         team: null,
       },
@@ -476,9 +473,6 @@ export default {
       data["description"] = task.description || null;
       data["status"] = task?.status?._id || null;
       data["completedDate"] = task?.completedDate || null;
-      data["onlineTestStatus"] = task?.onlineTestStatus?._id || null;
-      data["onlineCompletedDate"] = task?.onlineCompletedDate || null;
-      data["onlineTestResult"] = task?.onlineTestResult || 0;
       data["evaluated"] = task?.evaluated?._id || null;
       data["evaluationCompletedDate"] = task?.evaluationCompletedDate || null;
       data["team"] = task?.team?._id || null;
@@ -494,14 +488,6 @@ export default {
       this.$refs.taskForm.setFieldValue("Created Date", this.task.createdDate);
       this.$refs.taskForm.setFieldValue("Status", this.task.status);
       this.$refs.taskForm.setFieldValue("Team", this.task.team);
-      this.$refs.taskForm.setFieldValue(
-        "Online Test Result",
-        this.task.onlineTestResult
-      );
-      this.$refs.taskForm.setFieldValue(
-        "Online Test Status",
-        this.task.onlineTestStatus
-      );
     },
   },
 };
