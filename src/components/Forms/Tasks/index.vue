@@ -308,8 +308,7 @@ export default {
       async handler(newValue, oldValue) {
         if (newValue) {
           let teamId = this.myTeams.find((item) => item.team._id == newValue);
-
-          if (teamId?.team?._id) {
+          if (teamId?.team?._id && this.formType != "edit") {
             await this.onGetTeamMembers({ id: teamId.team._id });
           }
         }
@@ -322,7 +321,6 @@ export default {
     await this.onGetAllUsers();
     await this.onGetAllStatus();
     await this.onGetAllEvaluateds();
-
     if (this.formType == "edit") {
       await this.onGetTask();
     }
@@ -452,7 +450,7 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-
+        console.log("Raja Task Data : ", data);
         if (data?.data) {
           let tasks = this.onSetTaskData({ task: { ...data.data } });
           this.task = tasks;
@@ -473,6 +471,7 @@ export default {
       data["description"] = task.description || null;
       data["status"] = task?.status?._id || null;
       data["completedDate"] = task?.completedDate || null;
+      data["createdDate"] = task?.createdDate || null;
       data["evaluated"] = task?.evaluated?._id || null;
       data["evaluationCompletedDate"] = task?.evaluationCompletedDate || null;
       data["team"] = task?.team?._id || null;
@@ -481,9 +480,6 @@ export default {
     },
     onSetTask() {
       this.task["createdDate"] = moment(this.task.createdDate).format("L");
-      // this.task["status"] = this.task?.status && this.task.status;
-      // this.task["team"] = this.task?.team?._id && this.task.team._id;
-
       this.$refs.taskForm.setFieldValue("Name", this.task.name);
       this.$refs.taskForm.setFieldValue("Created Date", this.task.createdDate);
       this.$refs.taskForm.setFieldValue("Status", this.task.status);
