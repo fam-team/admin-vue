@@ -55,11 +55,11 @@
             </div>
 
             <div class="">
-              <v-field
+              <!-- <v-field
                 name="Status"
                 v-slot="{ value, handleChange, errors }"
                 :rules="{ required: true }"
-              >
+              > -->
                 <FloatLabel class="w-full" variant="in">
                   <Select
                     id="status"
@@ -74,21 +74,20 @@
                   />
                   <label for="status">Status</label>
                 </FloatLabel>
-                <v-message
+                <!-- <v-message
                   name="Status"
                   as="span"
                   class="text-sm text-red-600"
-                  >{{ errors[0] }}</v-message
-                >
-              </v-field>
+                  >{{ errors[0] }}</v-message>
+              </v-field> -->
             </div>
 
             <div class="">
-              <v-field
+              <!-- <v-field
                 name="Created Date"
                 v-slot="{ value, handleChange, errors }"
                 :rules="{ required: true }"
-              >
+              > -->
                 <DatePicker
                   v-model="task.createdDate"
                   placeholder="Created Date"
@@ -99,14 +98,14 @@
                   dateFormat="mm/dd/yy"
                 />
 
-                <v-message
+                <!-- <v-message
                   name="Created Date"
                   as="span"
                   class="text-sm text-red-600"
                 >
                   {{ errors[0] }}
                 </v-message>
-              </v-field>
+              </v-field> -->
             </div>
 
             <div class="">
@@ -201,7 +200,7 @@
           </div>
         </div> -->
 
-        <div class="card">
+        <div class="card" >
           <div class="mb-10">
             <div class="font-bold text-primary">Evaluation Info</div>
 
@@ -287,8 +286,8 @@ export default {
       task: {
         name: null,
         description: null,
-        createdDate: null,
-        status: null,
+        createdDate: this.task?.createdDate || new Date(),
+        status: this.task?.status?._id || '67cfc815e215e9c271e78978',
         completedDate: null,
         evaluated: this.task?.evaluated?._id || '681471f0354a5ea38cc89cee',
         evaluationCompletedDate: null,
@@ -450,7 +449,6 @@ export default {
             Authorization: "Bearer " + window.localStorage.getItem("token"),
           },
         });
-        console.log("Raja Task Data : ", data);
         if (data?.data) {
           let tasks = this.onSetTaskData({ task: { ...data.data } });
           this.task = tasks;
@@ -480,6 +478,9 @@ export default {
     },
     onSetTask() {
       this.task["createdDate"] = moment(this.task.createdDate).format("L");
+      this.task["evaluationCompletedDate"] = this.task.evaluationCompletedDate
+        ? moment(this.task.evaluationCompletedDate).format("L")
+        : null;
       this.$refs.taskForm.setFieldValue("Name", this.task.name);
       this.$refs.taskForm.setFieldValue("Created Date", this.task.createdDate);
       this.$refs.taskForm.setFieldValue("Status", this.task.status);
