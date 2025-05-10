@@ -2,12 +2,13 @@
   "name": "famteam-admin",
   "version": "4.2.0",
   "engines": {
-    "node": "22.x"
+   "node": "18.x"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "postinstall": "npm rebuild esbuild"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.8.2",
@@ -49,6 +50,7 @@
     "@vitejs/plugin-vue": "^5.0.5",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.40",
+    "rollup": "^4.40.2",
     "sass": "^1.55.0",
     "tailwindcss": "^3.4.6",
     "tailwindcss-primeui": "^0.3.2",
