@@ -28,7 +28,7 @@
     "pinia": "^2.3.0",
     "pinia-plugin-persistedstate": "^4.2.0",
     "primeicons": "^7.0.0",
-    "primevue": "^4.2.4",
+    "primevue": "^4.3.4",
     "socket.io-client": "^4.8.1",
     "swiper": "^11.2.1",
     "uuid": "^11.0.4",

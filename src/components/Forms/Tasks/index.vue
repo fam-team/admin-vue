@@ -218,6 +218,7 @@
                     filter
                     :maxSelectedLabels="3"
                     class="w-full"
+                    @change="isEvaluationValueChanged = true"
                   />
                   <label for="evaluated">Evaluation Type</label>
                 </FloatLabel>
@@ -229,6 +230,7 @@
                   placeholder="Completed Date"
                   class="!w-full"
                   :inputClass="'!w-full !py-4'"
+                  @change="isEvaluationCompletedDateChanged = true"
                 />
               </div>
             </div>
@@ -269,9 +271,19 @@ export default {
       type: String,
       default: "",
     },
+    isEvaluationValueChanged: {
+    type: Boolean,
+    default: false,
+    },
+    isEvaluationCompletedDateChanged: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
+      isEvaluationValueChanged: false, // Local state
+      isEvaluationCompletedDateChanged: false,
       schema: {
         Name: "required",
        // "Online Test Result": "required",
@@ -314,6 +326,16 @@ export default {
       },
       deep: true,
     },
+    // "task.evaluated"(newValue, oldValue) {
+    //   if (this.formType === "edit" && newValue !== oldValue) {
+    //     this.isEvaluationValueChanged = true;
+    //   }
+    // },
+    // "task.evaluationCompletedDate"(newValue, oldValue) {
+    //   if (this.formType === "edit" && newValue !== oldValue) {
+    //     this.isEvaluationCompletedDateChanged = true;
+    //   }
+    // },
   },
   computed: {},
   async created() {
@@ -325,6 +347,7 @@ export default {
     }
   },
   methods: {
+    
     async onGetAllUsers() {
       try {
         let { data } = await this.$axios({
@@ -359,6 +382,54 @@ export default {
     },
     async onUpdateTask() {
       try {
+        console.log("onUpdateTask : ", this.task , this.isEvaluationValueChanged);
+            // Check if the evaluation value has changed
+    if (this.isEvaluationValueChanged === true) {
+      console.log("Evaluation Value Changed...",this.task.evaluated );
+      this.task.taskMark = 40; // Reset taskMark to 40
+      // Update improveNext or needsWork based on the new evaluated value
+      if (this.task.evaluated === "67cfc8b6c8d595f19651a5c8") {
+        this.task.improveNext = (this.task.improveNext || 0) + 1;
+      } else if (this.task.evaluated === "67cfc865c8d595f19651a5c5" && this.isEvaluationCompletedDateChanged == true) {
+        this.task.needsWork = (this.task.needsWork || 0) + 1;
+      }
+      // Mark update logic
+      this.task.taskMark = (this.task.taskMark - this.task.improveNext * 5);
+      this.task.taskMark = (this.task.taskMark - this.task.needsWork * 10);
+      this.task.taskMark = Math.max(this.task.taskMark, 0); // Ensure taskMark is not negative
+      this.task.taskMark = this.task.taskMark + 10; // Add 10 to taskMark
+      // delay date formula
+      if (this.task.createdDate && this.task.completedDate) {
+        const createdDate = new Date(this.task.createdDate);
+        const completedDate = new Date(this.task.completedDate);
+        console.log("Created Date: ", createdDate);
+        console.log("Completed Date: ", completedDate);
+        // Set time to midnight for both dates
+        createdDate.setHours(0, 0, 0, 0);
+        completedDate.setHours(0, 0, 0, 0);
+
+        // Calculate the difference in days
+        const timeDifference = completedDate - createdDate; // Difference in milliseconds
+        const dayDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24)); // Convert to days
+        console.log("Day Difference: ", dayDifference);
+        // Reduce taskMark if the difference exceeds 10 days
+        if (dayDifference > 10) {
+          const extraDays = dayDifference - 10; // Days beyond the 10-day threshold
+          console.log("Extra Days: ", extraDays);
+          this.task.taskMark -= extraDays; // Reduce taskMark by the number of extra days
+          this.task.taskMark = Math.max(this.task.taskMark, 0); // Ensure taskMark is not negative
+        }
+      }
+      console.log("final to service onUpdateTask : ", this.task);
+      console.log("Updated Task Fields...:", {
+        id : this.formID,
+        improveNext: this.task.improveNext,
+        needsWork: this.task.needsWork,
+        taskMark: this.task.taskMark,
+      });
+      this.isEvaluationValueChanged === false;
+      this.isEvaluationCompletedDateChanged === false;
+    }
         let { data } = await this.$axios({
           url: `/task/${this.formID}`,
           method: "PATCH",
@@ -473,7 +544,9 @@ export default {
       data["evaluated"] = task?.evaluated?._id || null;
       data["evaluationCompletedDate"] = task?.evaluationCompletedDate || null;
       data["team"] = task?.team?._id || null;
-
+      data["improveNext"] = task?.improveNext || null;
+      data["needsWork"] = task?.needsWork || null;
+      data["taskMark"] = task?.taskMark || null;
       return data;
     },
     onSetTask() {

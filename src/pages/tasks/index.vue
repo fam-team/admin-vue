@@ -180,7 +180,32 @@
               ></Badge>
             </template>
           </Column>
+            <!-- New Task Mark Column -->
+          <Column header="Task Mark">
+              <template #body="slotProps">
+                <div class="relative flex items-center">
+                  <!-- Task Mark Value -->
+                  <span>{{ slotProps?.data?.taskMark || 'Not Evaluated' }}</span>
 
+                  <!-- Information Icon -->
+                            <i
+                              class="pi pi-info-circle ml-2 cursor-pointer text-primary"
+                              @click="togglePopup(slotProps.data._id)"
+                            ></i>
+
+                            <!-- Popup -->
+                            <div
+                              v-if="visiblePopupId === slotProps.data._id"
+                              class="absolute left-0 top-full mt-2 p-2 b                                                                                                                                                                             g-gray-800 text-white text-sm rounded shadow-lg"
+                              style="z-index: 10; white-space: nowrap;"
+                            >
+                              <div><strong>Needs Work (-10) :</strong> {{ slotProps?.data?.needsWork || 0 }}</div>
+                              <div><strong>Improve Next (-5) :</strong> {{ slotProps?.data?.improveNext || 0 }}</div>
+                              <div><strong>Date Delay Count (-1) :</strong> {{ getDateDelayCount(slotProps.data) }}</div>
+                            </div>
+                          </div>
+              </template>
+          </Column>
           <Column header="Actions" class="w-1">
             <template #body="slotProps">
               <template v-if="myRole == 'Member'">
@@ -335,6 +360,7 @@ export default {
   },
   data() {
     return {
+      visiblePopupId: null, 
       allTasks: {},
       items: [
         {
@@ -450,6 +476,31 @@ export default {
     },
   },
   methods: {
+    handleOutsideClick(event) {
+    const popup = event.target.closest(".relative");
+    if (!popup) {
+      this.visiblePopupId = null; // Close the popup if clicked outside
+    }
+  },
+    togglePopup(taskId) {
+      // Toggle the popup visibility for the clicked task
+      this.visiblePopupId = this.visiblePopupId === taskId ? null : taskId;
+    },
+    getDateDelayCount(task) {
+      if (!task.createdDate || !task.completedDate) return 0;
+
+      const createdDate = new Date(task.createdDate);
+      const completedDate = new Date(task.completedDate);
+
+      // Normalize dates to remove time
+      createdDate.setHours(0, 0, 0, 0);
+      completedDate.setHours(0, 0, 0, 0);
+
+      const timeDifference = completedDate - createdDate; // Difference in milliseconds
+      const dayDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24)); // Convert to days
+
+      return dayDifference > 10 ? dayDifference - 10 : 0; // Days beyond the 10-day threshold
+    },
     onFormatDate(date) {
       return date ? moment(date).format("ddd, MMMM D, YYYY") : "-";
     },
@@ -596,8 +647,33 @@ export default {
   mounted() {
     this.task.user = this.user?._id && this.user._id;
     this.task.team = this.primaryTeam?._id && this.primaryTeam._id;
+    document.addEventListener("click", this.handleOutsideClick);
   },
+  beforeUnmount() {
+  document.removeEventListener("click", this.handleOutsideClick);
+},
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+/* Style for the popup */
+.relative .absolute {
+  position: absolute;
+  top: 50%; /* Align the popup vertically with the icon */
+  right: 100%; /* Position the popup to the left of the icon */
+  transform: translateX(-119%) translateY(-76%); /* Center the popup vertically relative to the icon */
+  margin-right: -12.5rem; /* Add spacing between the popup and the icon */
+  padding: 1rem; /* Increase padding for better spacing */
+  background-color: #1f2937; /* Dark gray background */
+  color: #ffffff; /* White text color */
+  font-size: 0.875rem; /* Small text size */
+  border-radius: 0.5rem; /* Rounded corners */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  z-index: 10; /* Ensure the popup appears above other elements */
+  white-space: normal; /* Allow text wrapping if needed */
+  width: auto; /* Automatically adjust width based on content */
+  max-width: 300px; /* Set a maximum width to prevent it from being too wide */
+  text-align: left; /* Align text to the left */
+  word-wrap: break-word; /* Break long words if necessary */
+}
+</style>
