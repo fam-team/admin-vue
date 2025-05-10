@@ -223,16 +223,6 @@
                   <label for="evaluated">Evaluation Type</label>
                 </FloatLabel>
               </div>
-
-              <div class="">
-                <DatePicker
-                  v-model="task.evaluationCompletedDate"
-                  placeholder="Completed Date"
-                  class="!w-full"
-                  :inputClass="'!w-full !py-4'"
-                  @change="isEvaluationCompletedDateChanged = true"
-                />
-              </div>
             </div>
           </div>
         </div>
@@ -275,15 +265,10 @@ export default {
     type: Boolean,
     default: false,
     },
-    isEvaluationCompletedDateChanged: {
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     return {
       isEvaluationValueChanged: false, // Local state
-      isEvaluationCompletedDateChanged: false,
       schema: {
         Name: "required",
        // "Online Test Result": "required",
@@ -326,16 +311,6 @@ export default {
       },
       deep: true,
     },
-    // "task.evaluated"(newValue, oldValue) {
-    //   if (this.formType === "edit" && newValue !== oldValue) {
-    //     this.isEvaluationValueChanged = true;
-    //   }
-    // },
-    // "task.evaluationCompletedDate"(newValue, oldValue) {
-    //   if (this.formType === "edit" && newValue !== oldValue) {
-    //     this.isEvaluationCompletedDateChanged = true;
-    //   }
-    // },
   },
   computed: {},
   async created() {
@@ -385,12 +360,13 @@ export default {
         console.log("onUpdateTask : ", this.task , this.isEvaluationValueChanged);
             // Check if the evaluation value has changed
     if (this.isEvaluationValueChanged === true) {
+      this.task.evaluationCompletedDate = new Date();
       console.log("Evaluation Value Changed...",this.task.evaluated );
       this.task.taskMark = 40; // Reset taskMark to 40
       // Update improveNext or needsWork based on the new evaluated value
       if (this.task.evaluated === "67cfc8b6c8d595f19651a5c8") {
-        this.task.improveNext = (this.task.improveNext || 0) + 1;
-      } else if (this.task.evaluated === "67cfc865c8d595f19651a5c5" && this.isEvaluationCompletedDateChanged == true) {
+        this.task.improveNext = 1;
+      } else if (this.task.evaluated === "67cfc865c8d595f19651a5c5") {
         this.task.needsWork = (this.task.needsWork || 0) + 1;
       }
       // Mark update logic
@@ -428,7 +404,6 @@ export default {
         taskMark: this.task.taskMark,
       });
       this.isEvaluationValueChanged === false;
-      this.isEvaluationCompletedDateChanged === false;
     }
         let { data } = await this.$axios({
           url: `/task/${this.formID}`,
