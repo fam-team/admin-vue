@@ -207,21 +207,48 @@
             <Divider :class="'!mb-8'" />
 
             <div class="grid grid-cols-2 gap-4">
+              <div class="mb-4">
+                <label class="block font-bold mb-2">Evaluated Written Notes</label>
+                <div>
+                  <label>
+                    <input type="radio" value="yes" v-model="evaluatedWrittenNotes" /> Yes
+                  </label>
+                  <label class="ml-4">
+                    <input type="radio" value="no" v-model="evaluatedWrittenNotes" /> No
+                  </label>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="block font-bold mb-2">Evaluated Output Screenshot</label>
+                <div>
+                  <label>
+                    <input type="radio" value="yes" v-model="evaluatedOutputScreenshot" /> Yes
+                  </label>
+                  <label class="ml-4">
+                    <input type="radio" value="no" v-model="evaluatedOutputScreenshot" /> No
+                  </label>
+                </div>
+              </div>
               <div class="">
                 <FloatLabel class="w-full" variant="in">
-                  <Select
-                    id="evaluated"
-                    v-model="task.evaluated"
-                    :options="options.evaluatededs"
-                    :optionLabel="'type'"
-                    :optionValue="'_id'"
-                    filter
-                    :maxSelectedLabels="3"
-                    class="w-full"
-                    @change="isEvaluationValueChanged = true"
-                  />
-                  <label for="evaluated">Evaluation Type</label>
-                </FloatLabel>
+                <Select
+                  id="evaluated"
+                  v-model="task.evaluated"
+                  :options="options.evaluatededs"
+                  :optionLabel="'type'"
+                  :optionValue="'_id'"
+                  filter
+                  :maxSelectedLabels="3"
+                  class="w-full"
+                  :disabled="!(evaluatedWrittenNotes === 'yes' && evaluatedOutputScreenshot === 'yes')"
+                  @mousedown="handleEvalTypeClick"
+                  @change="isEvaluationValueChanged = true"
+                />
+                <label for="evaluated">Evaluation Type</label>
+              </FloatLabel>
+              <div v-if="showEvalTypeWarning" class="text-red-600 text-xs mt-1">
+                Please select "Yes" for both Written Notes and Output Screenshot to enable Evaluation Type.
+              </div>
               </div>
             </div>
           </div>
@@ -268,6 +295,9 @@ export default {
   },
   data() {
     return {
+      evaluatedWrittenNotes: null, // 'yes' or 'no'
+      evaluatedOutputScreenshot: null, // 'yes' or 'no'
+      showEvalTypeWarning: false,
       isEvaluationValueChanged: false, // Local state
       schema: {
         Name: "required",
