@@ -113,6 +113,11 @@ const router = createRouter({
           component: () => import("@/pages/tasks/index.vue"),
         },
         {
+          path: "/admin-dashboard",
+          name: "admin-dashboard",
+          component: () => import("@/pages/tasks/admin/dashboard.vue"),
+        },
+        {
           path: "/task/:id",
           name: "task-detail",
           component: () => import("@/pages/tasks/detail/index.vue"),

@@ -6,6 +6,13 @@ import AppMenuItem from "./AppMenuItem.vue";
 const role = window.localStorage.getItem("role");
 
 const model = ref([
+  
+ {
+    // label: 'Home',
+    items: [ ...(role === "Admin" || role === "Super Admin"
+        ? [{ label: "Admin Dashboard", icon: "pi pi-fw pi-chart-bar", to: "/admin-dashboard" }]
+        : []),],
+  },
   {
     // label: 'Home',
     items: [{ label: "Dashboard", icon: "pi pi-fw pi-home", to: "/" }],
@@ -122,6 +129,7 @@ const model = ref([
       },
     ],
   },
+
 ]);
 </script>
 
