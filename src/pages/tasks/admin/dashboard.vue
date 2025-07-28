@@ -522,7 +522,6 @@ export default {
       this.selectedTask = task;
     },
     async onGetTasks() {
-        console.log("called gettask");
       if (this.filterData.page == 1) {
         this.loadings.tasks = true;
       }
@@ -536,7 +535,6 @@ export default {
       params["status"] = '67cfc803ed0e86f58fe51837'; // completed
       params["evaluated"] = '681471f0354a5ea38cc89cee'; // completed
       if (this.isUserSelected) {
-        console.log("isUserSelected true : ", this.task.user);
     params["user"] = this.task.user;
      }
 
@@ -550,7 +548,6 @@ export default {
           params,
         });
         this.allTasks = data?.data && { ...data.data };
-        console.log("Raja All Task : ", this.allTasks);
       } catch (error) {
         console.error("Error : ", error);
       } finally {
@@ -656,8 +653,6 @@ export default {
   },
   mounted() {
     this.task.user = this.user?._id && this.user._id;
-    console.log("Primary task user : ", this.task.user);
-
     this.task.team = this.primaryTeam?._id && this.primaryTeam._id;
     document.addEventListener("click", this.handleOutsideClick);
   },
