@@ -390,6 +390,7 @@ export default {
         console.log("onUpdateTask : ", this.task , this.isEvaluationValueChanged);
             // Check if the evaluation value has changed
     if (this.isEvaluationValueChanged === true) {
+      this.task.evaluatedBy = this.userStore.user._id; // Set evaluatedBy to current user
       this.task.evaluationCompletedDate = new Date();
       console.log("Evaluation Value Changed...",this.task.evaluated );
       this.task.taskMark = 40; // Reset taskMark to 40

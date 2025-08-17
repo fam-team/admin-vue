@@ -162,6 +162,11 @@
               ></Badge>
             </template>
           </Column> -->
+          <Column header="Evaluated By">
+            <template #body="slotProps">
+              <span>{{ slotProps?.data?.evaluatedBy?.fullname || '-' }}</span>
+            </template>
+          </Column>
 
           <Column header="Evaluation Status">
             <template #body="slotProps">

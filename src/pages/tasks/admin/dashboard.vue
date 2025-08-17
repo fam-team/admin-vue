@@ -446,7 +446,7 @@ export default {
           let teamId = this.myTeams.find((item) => item.team._id == newValue);
 
           if (teamId?.team?._id) {
-            // this.task.user = null;
+            console.log("Team Members : ", this.task.teamMembers);
             await this.onGetTeamMembers({ id: teamId.team._id });
           }
         }
@@ -533,7 +533,7 @@ export default {
         params["team"] = this.task.team;
       }
       params["status"] = '67cfc803ed0e86f58fe51837'; // completed
-      params["evaluated"] = '681471f0354a5ea38cc89cee'; // completed
+      params["evaluated"] = '681471f0354a5ea38cc89cee'; // evaluated
       if (this.isUserSelected) {
     params["user"] = this.task.user;
      }
@@ -605,6 +605,7 @@ export default {
           },
         });
         this.task.teamMembers = data?.data && [...data.data];
+        console.log("Team Members : ", this.task.teamMembers);
         await this.onGetTasks();
       } catch (error) {
         console.error("Error : ", error);
